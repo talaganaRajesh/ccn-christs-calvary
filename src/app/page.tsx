@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { QRCodeSVG } from "qrcode.react";
 
@@ -8,6 +8,9 @@ import { QRCodeSVG } from "qrcode.react";
 interface SiteSettings {
   countdownTarget: string;
   liveStreamUrl: string;
+  thumbnailUrl: string;
+  radioStreamUrl: string;
+  radioThumbnailUrl: string;
 }
 
 interface Review {
@@ -155,6 +158,13 @@ function StarIcon({ className, filled }: { className?: string; filled?: boolean 
     </svg>
   );
 }
+function PlayIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M8 5v14l11-7z" />
+    </svg>
+  );
+}
 
 /* ───────────────── SECTION COMPONENTS ───────────────── */
 
@@ -290,8 +300,109 @@ function AccordionSection({ title, children, defaultOpen = false }: { title: str
   );
 }
 
+/* Detects an HLS stream link (…/stream.m3u8, optionally with a query string). */
+function isHlsUrl(url: string): boolean {
+  return /\.m3u8(\?.*)?$/i.test(url.trim());
+}
+
+/* Adds autoplay=1 to an embed URL so the stream starts once the poster is clicked. */
+function withAutoplay(url: string): string {
+  try {
+    const u = new URL(url);
+    u.searchParams.set("autoplay", "1");
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
+/* HLS (.m3u8) player: hls.js where supported, native HLS (Safari/iOS) as fallback. */
+function HlsVideo({ src, poster }: { src: string; poster?: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    let cancelled = false;
+    let hls: import("hls.js").default | null = null;
+
+    import("hls.js")
+      .then(({ default: Hls }) => {
+        if (cancelled || !videoRef.current) return;
+        if (Hls.isSupported()) {
+          hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          video.play().catch(() => {});
+        } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          video.src = src;
+          video.play().catch(() => {});
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+      if (hls) hls.destroy();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [src]);
+
+  return <video ref={videoRef} poster={poster} controls autoPlay playsInline className="w-full h-full" />;
+}
+
+/* Thumbnail poster with a play button; on click, loads the iframe/HLS player. */
+function LivePlayer({ streamUrl, thumbnailUrl }: { streamUrl: string; thumbnailUrl: string }) {
+  const [playing, setPlaying] = useState(false);
+
+  if (streamUrl && playing) {
+    return (
+      <div className="rounded-xl overflow-hidden border border-[#2a3a4e] aspect-video bg-black">
+        {isHlsUrl(streamUrl) ? (
+          <HlsVideo src={streamUrl} poster={thumbnailUrl || undefined} />
+        ) : (
+          <iframe
+            src={withAutoplay(streamUrl)}
+            className="w-full h-full"
+            scrolling="no"
+            referrerPolicy="origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            title="Live Service Stream"
+          />
+        )}
+      </div>
+    );
+  }
+
+  // Poster: the thumbnail (if set), with a play overlay when a stream is available.
+  return (
+    <div className="relative rounded-xl overflow-hidden border border-[#2a3a4e] aspect-video bg-black">
+      {thumbnailUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={thumbnailUrl} alt="Live service thumbnail" className="w-full h-full object-cover" />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center text-gray-500 text-sm">Live service</div>
+      )}
+      {streamUrl && (
+        <button
+          type="button"
+          onClick={() => setPlaying(true)}
+          aria-label="Play live service"
+          className="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/40 transition-colors group"
+        >
+          <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-red-600 group-hover:bg-red-500 flex items-center justify-center shadow-lg shadow-black/40 transition-colors">
+            <PlayIcon className="w-8 h-8 sm:w-10 sm:h-10 text-white translate-x-0.5" />
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 function LiveServicesSection() {
-  const [settings, setSettings] = useState<SiteSettings>({ countdownTarget: "", liveStreamUrl: "" });
+  const [settings, setSettings] = useState<SiteSettings>({ countdownTarget: "", liveStreamUrl: "", thumbnailUrl: "", radioStreamUrl: "", radioThumbnailUrl: "" });
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [isLive, setIsLive] = useState(false);
 
@@ -337,15 +448,13 @@ function LiveServicesSection() {
         )}
         {!settings.countdownTarget && <p className="text-gray-500 text-sm">No upcoming live service scheduled</p>}
       </div>
-      {settings.liveStreamUrl && (
+      {(settings.liveStreamUrl || settings.thumbnailUrl) && (
         <div>
           <div className="flex items-center gap-2 mb-3">
             <span className="w-2.5 h-2.5 bg-red-500 rounded-full pulse-red" />
             <span className="text-sm font-semibold uppercase tracking-wider text-white">Live Screen</span>
           </div>
-          <div className="rounded-xl overflow-hidden border border-[#2a3a4e] aspect-video bg-black">
-            <iframe src={settings.liveStreamUrl} className="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen title="Live Service Stream" />
-          </div>
+          <LivePlayer streamUrl={settings.liveStreamUrl} thumbnailUrl={settings.thumbnailUrl} />
         </div>
       )}
       <div className="text-center">
@@ -353,6 +462,34 @@ function LiveServicesSection() {
           <YouTubeIcon className="w-5 h-5" /> Watch on YouTube
         </a>
       </div>
+    </div>
+  );
+}
+
+function RadioSection() {
+  const [radioStreamUrl, setRadioStreamUrl] = useState("");
+  const [radioThumbnailUrl, setRadioThumbnailUrl] = useState("");
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((d: SiteSettings) => {
+        setRadioStreamUrl(d.radioStreamUrl || "");
+        setRadioThumbnailUrl(d.radioThumbnailUrl || "");
+      })
+      .catch(() => {});
+  }, []);
+
+  if (!radioStreamUrl && !radioThumbnailUrl) {
+    return <p className="text-gray-500 text-sm text-center py-2">CCN Radio is currently off air.</p>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="text-gray-400 text-sm">
+        Tune in to CCN Radio — Sunday live worship and the Word, streaming online.
+      </p>
+      <LivePlayer streamUrl={radioStreamUrl} thumbnailUrl={radioThumbnailUrl} />
     </div>
   );
 }
@@ -592,6 +729,9 @@ export default function HomePage() {
         <div className="py-6">
           <AccordionSection title="Live Services" defaultOpen>
             <LiveServicesSection />
+          </AccordionSection>
+          <AccordionSection title="CCN Radio">
+            <RadioSection />
           </AccordionSection>
           <AccordionSection title="Service Times" defaultOpen>
             <ServiceTimesSection />
