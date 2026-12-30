@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/api/"],
+        disallow: ["/studio", "/api/"],
       },
     ],
     sitemap: "https://christcalvary.com/sitemap.xml",

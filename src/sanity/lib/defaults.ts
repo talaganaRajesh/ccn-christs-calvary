@@ -1,0 +1,169 @@
+/**
+ * Built-in default content.
+ *
+ * This is the single source of truth for the site's content when Sanity is
+ * not configured or its dataset is empty. The live page always merges Sanity
+ * data OVER these defaults, so the site never renders blank. The seed file
+ * (sanity/seed.ndjson) is generated from these same values.
+ */
+
+export interface ServiceTime {
+  title: string;
+  time: string;
+  frequency: string;
+  /** Picks the icon on the homepage. */
+  kind: "service" | "prayer";
+}
+
+export interface ReviewItem {
+  name: string;
+  rating: number;
+  date: string;
+  text: string;
+}
+
+export interface SiteData {
+  hero: {
+    eyebrow: string;
+    subtitle: string;
+    title: string;
+    description: string;
+  };
+  contact: {
+    phone: string;
+    email: string;
+    website: string;
+  };
+  social: {
+    youtube: string;
+    facebook: string;
+    instagram: string;
+  };
+  live: {
+    countdownTarget: string;
+    streamUrl: string;
+    thumbnailUrl: string;
+  };
+  radio: {
+    streamUrl: string;
+    thumbnailUrl: string;
+  };
+  serviceTimes: ServiceTime[];
+  officeHours: string;
+  about: {
+    paragraphs: string[];
+    offerings: string[];
+    areasServed: string[];
+    accessibility: string[];
+  };
+  reviewsSummary: {
+    rating: string;
+    count: number;
+    googleUrl: string;
+  };
+}
+
+export const DEFAULT_SITE: SiteData = {
+  hero: {
+    eyebrow: "Pastor Vijay Bernard",
+    subtitle: "A Telugu Church in Bangalore",
+    title: "CCN Christ's Calvary",
+    description:
+      "A Journey of Prayer. A Life Anchored in the Word. A Church That Belongs to Christ. Since 2012, CCN Christ's Calvary Telugu Church has continued its mission of spreading God's love through worship, biblical teaching, and fellowship in Bangalore.",
+  },
+  contact: {
+    phone: "+918495895957",
+    email: "ccnconnect@christcalvary.com",
+    website: "https://christcalvary.com",
+  },
+  social: {
+    youtube: "https://www.youtube.com/@ccnchristscalvaryteluguchurch",
+    facebook: "https://www.facebook.com/ccnchristscalvaryteluguchurch/",
+    instagram: "https://www.instagram.com/ccnchristscalvaryteluguchurch",
+  },
+  live: {
+    countdownTarget: "",
+    streamUrl:
+      "https://www.ccnstreammcp.christcalvary.com:2020/VideoPlayer/ccn360?autoplay=1",
+    thumbnailUrl:
+      "https://ccntelugu.christcalvary.com/web/1st%20jan%202027%20%20thumbnails%20.webp",
+  },
+  radio: {
+    streamUrl:
+      "https://www.ccnstreammcp.christcalvary.com:2020/VideoPlayer/ccn360?autoplay=1",
+    thumbnailUrl:
+      "https://ccntelugu.christcalvary.com/web/radioccn%20sunday%20live.webp",
+  },
+  serviceTimes: [
+    { title: "Sunday Service", time: "10:00 AM", frequency: "Every Sunday", kind: "service" },
+    { title: "Friday Fasting Prayer", time: "7:00 PM", frequency: "Every Friday", kind: "prayer" },
+  ],
+  officeHours:
+    "Office Hours: Monday – Saturday, 10 AM – 8 PM | Sunday, 10 AM – 12 PM",
+  about: {
+    paragraphs: [
+      "CCN Christ's Calvary is a Telugu-speaking Christian church community in Bangalore, dedicated to experiencing God's love through heartfelt worship services and Bible-centered teaching since 2012. Under the leadership of Pastor Vijay Bernard, our church provides a welcoming environment for Telugu-speaking families across Bangalore.",
+      "With two campuses — Horamavu and KR Puram — we serve the Telugu Christian community across multiple areas including Ramamurthy Nagar, Bidarahalli, Kithaganur, Medahalli, Dooravaninagar, Kalkere, and many more neighborhoods.",
+    ],
+    offerings: [
+      "Worship Services",
+      "Biblical Teaching",
+      "Church Fellowship",
+      "Telugu Church",
+      "Sunday School",
+      "Fasting Prayer",
+      "Youth Ministry",
+      "CCN Radio",
+    ],
+    areasServed: [
+      "Horamavu", "Ramamurthy Nagar", "KR Puram", "Bidarahalli", "Avalahalli",
+      "Margondanahalli", "Kithaganur", "Medahalli", "Dooravaninagar", "Kalkere",
+      "NRI Layout", "Seegehalli", "Akshaya Nagar", "TC Palya", "Aandapura",
+      "K Channasandra", "Battarahalli", "Rampura", "Budigere Cross",
+    ],
+    accessibility: [
+      "Wheelchair-accessible parking",
+      "Wheelchair-accessible entrance",
+      "Wheelchair-accessible restroom",
+    ],
+  },
+  reviewsSummary: {
+    rating: "5.0",
+    count: 29,
+    googleUrl:
+      "https://search.google.com/local/reviews?placeid=ChIJdTBDhNkRrjsRrbGrYUzCcyM",
+  },
+};
+
+export const DEFAULT_REVIEWS: ReviewItem[] = [
+  {
+    name: "Siva K",
+    rating: 5,
+    date: "August 2026",
+    text: "A truly Spirit-filled Telugu church. The worship is uplifting and everyone is so welcoming — it genuinely feels like family here.",
+  },
+  {
+    name: "Harshita P",
+    rating: 5,
+    date: "August 2026",
+    text: "Such a peaceful atmosphere. The pastor and his wife are loving and humble, and the Sunday School has really helped our children grow in faith and good values.",
+  },
+  {
+    name: "Anji R",
+    rating: 5,
+    date: "July 2026",
+    text: "So blessed by this church. You can feel God's presence in the heartfelt worship, and we were treated like family from the very first visit.",
+  },
+  {
+    name: "Nasar V",
+    rating: 5,
+    date: "July 2026",
+    text: "I have been attending for 13 years. The prayer ministry is wonderful — every prayer request is noted and lifted up in the pastors' prayer meetings.",
+  },
+  {
+    name: "Hepsiba N",
+    rating: 5,
+    date: "July 2026",
+    text: "A loving Telugu church centred on fellowship, prayer and spiritual growth, with a caring Sunday School for the children. Highly recommend.",
+  },
+];
