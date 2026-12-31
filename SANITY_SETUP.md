@@ -138,19 +138,47 @@ Sanity **manage** → your project → **API → Webhooks → Create webhook**:
 
 Only people you invite to the Sanity project can log in to `/studio`. In
 **https://www.sanity.io/manage** → your project → **Members → Invite members**,
-enter each person's email and give them the **Editor** role (Editor can create,
-edit and publish content but can't change project settings or billing). They'll
-get an email to accept and set a password.
+enter each person's email and choose a role:
+
+- On the **free plan**, the roles are **Administrator** and **Viewer** only.
+  Viewer is read-only, so anyone who needs to **edit and publish content must
+  be an Administrator**.
+- On paid plans you'll also see **Editor** (edit/publish but not project
+  settings) — prefer that for content editors if it's offered.
+
+They'll get an email invite; they sign in with Google, GitHub, or email — no
+password is set up in advance.
 
 ---
 
 ## Step 8 — Deploy & edit
 
-1. Commit and push (code is already committed on `main`).
+1. **Set the Vercel env vars (Step 5) first**, then commit and push (code is
+   already committed on `main`). If you push before the env vars exist, the
+   deployed build uses the placeholder id and shows default content — just add
+   the vars and redeploy.
 2. After Vercel deploys, open **`https://YOUR-PRODUCTION-DOMAIN/studio`** and log
    in with your Sanity account. You'll see **Site Settings** (one document) and
    **Reviews**.
 3. Edit, press **Publish**. The site updates within seconds (webhook) or ~1 min.
+
+### Confirm Sanity is actually driving the site
+
+Because the seed content is identical to the built-in defaults, the homepage
+looks the same whether it's reading from Sanity or has quietly fallen back to
+defaults. To prove the connection works: in the Studio, change the **hero
+title** (Site Settings) to something obviously different, **Publish**, wait a
+few seconds and refresh the homepage. If the change shows, Sanity is live.
+Change it back afterward.
+
+If it does **not** change, the site is on defaults — check these three:
+
+1. The Vercel env vars are set for **Production** and you **redeployed** after
+   adding them (Step 5).
+2. The dataset is **Public** (Step 1) — a private dataset returns nothing to the
+   public site, so it falls back to defaults.
+3. The webhook secret in Vercel matches the one in the Sanity webhook (Step 6);
+   without it, edits still appear within ~1 minute but not instantly.
 
 > **Images:** For the live/radio posters you can either upload an image in the
 > Studio *or* paste a hosted image URL — the uploaded image wins if both are set.
