@@ -41,6 +41,14 @@ function titleWithBreak(title: string) {
 }
 
 /* ───────────────── ICON COMPONENTS ───────────────── */
+function ShareIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+    </svg>
+  );
+}
 function PhoneIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -151,7 +159,7 @@ function Navbar() {
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-[#0F172A]/95 backdrop-blur-md shadow-lg" : "bg-transparent"}`}>
       <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
         <a href="#hero" className="flex items-center gap-2.5" aria-label="CCN Christ's Calvary — home">
-          <Image src="/logo.jpeg" alt="CCN Christ's Calvary Telugu Church logo" width={1280} height={640} priority className="h-9 w-auto rounded-md" />
+          <Image src="/png-logo.png" alt="CCN Christ's Calvary Telugu Church logo" width={1280} height={640} priority className="h-9 w-auto" />
           <span className="text-white font-semibold text-sm hidden sm:block">Christ&apos;s Calvary</span>
         </a>
         <div className="flex items-center gap-3">
@@ -198,8 +206,8 @@ function HeroSection() {
             <a href={waLink(site.contact.phone)} target="_blank" rel="noopener noreferrer" className="flex-1 sm:flex-none justify-center bg-emerald-500 hover:bg-emerald-400 text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-emerald-900/40 whitespace-nowrap">
               <WhatsAppIcon className="w-4 h-4" /> WhatsApp
             </a>
-            <a href="#contact" className="flex-1 sm:flex-none justify-center bg-white/10 hover:bg-white/20 text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 border border-white/15 backdrop-blur-sm whitespace-nowrap">
-              <MailIcon className="w-4 h-4" /> Enquire
+            <a href={site.social.youtube} target="_blank" rel="noopener noreferrer" className="flex-1 sm:flex-none justify-center bg-red-600 hover:bg-red-500 text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-red-900/40 whitespace-nowrap">
+              <YouTubeIcon className="w-4 h-4" /> Watch Live
             </a>
           </div>
         </div>
@@ -357,8 +365,10 @@ function LivePlayer({ streamUrl, thumbnailUrl, label }: { streamUrl: string; thu
   return (
     <div className="relative rounded-xl overflow-hidden border border-[#2a3a4e] aspect-video bg-black">
       {thumbnailUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={thumbnailUrl} alt={label} className="w-full h-full object-cover" />
+        <a href={thumbnailUrl} target="_blank" rel="noopener noreferrer">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={thumbnailUrl} alt={label} className="w-full h-full object-cover" />
+        </a>
       ) : (
         <div className="w-full h-full flex items-center justify-center text-gray-500 text-sm">{label}</div>
       )}
@@ -512,82 +522,74 @@ function ReviewsSection() {
 
 function LocationSection() {
   const { site } = useHome();
+  const [activeLocation, setActiveLocation] = useState<"horamavu" | "krpuram">("horamavu");
+
+  const horanavuMapsUrl = "https://maps.google.com/?cid=2554599046961148333";
+  const krPuramMapsUrl = "https://www.google.com/maps/search/CCN+Christ's+Calvary+KR+Puram+Bangalore";
+
+  const shareLocation = async (name: string, url: string) => {
+    const text = `${name} — ${url}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: name, url }); } catch {}
+    } else {
+      await navigator.clipboard.writeText(text);
+      alert("Location link copied!");
+    }
+  };
+
   return (
-    <div className="space-y-8">
-      <div>
-        <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2"><LocationIcon className="w-5 h-5 text-red-400" /> Horamavu Campus</h3>
-        <p className="text-gray-400 text-sm mb-4">CCN Christ&apos;s Calvary Telugu Church Campus, near Riyan International School Academy, Horamavu Agara, Horamavu, Bengaluru, Karnataka 560113, India</p>
-        <div className="rounded-xl overflow-hidden border border-[#2a3a4e] aspect-video">
-          <iframe src="https://www.google.com/maps?q=CCN%20Christ%27s%20Calvary%20Telugu%20Church%20Campus%2C%20Horamavu%20Agara%2C%20Horamavu%2C%20Bengaluru%2C%20Karnataka%20560113&output=embed" width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="CCN Christ's Calvary Horamavu Campus Map" />
-        </div>
-        <div className="flex flex-wrap gap-3 mt-3">
-          <a href="https://maps.google.com/?cid=2554599046961148333" target="_blank" rel="noopener noreferrer" className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><LocationIcon className="w-4 h-4" /> Open in Maps</a>
-          <a href={`tel:${site.contact.phone}`} className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><PhoneIcon className="w-4 h-4" /> {formatPhone(site.contact.phone)}</a>
-        </div>
+    <div className="space-y-6">
+      <div className="flex gap-3 justify-center">
+        <button onClick={() => setActiveLocation("horamavu")} className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all flex items-center gap-2 ${activeLocation === "horamavu" ? "bg-blue-600 text-white shadow-lg" : "bg-[#0F172A] text-gray-300 border border-[#334155] hover:border-blue-500"}`}>
+          <LocationIcon className="w-4 h-4" /> Horamavu
+        </button>
+        <button onClick={() => setActiveLocation("krpuram")} className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all flex items-center gap-2 ${activeLocation === "krpuram" ? "bg-blue-600 text-white shadow-lg" : "bg-[#0F172A] text-gray-300 border border-[#334155] hover:border-blue-500"}`}>
+          <LocationIcon className="w-4 h-4" /> KR Puram
+        </button>
       </div>
-      <div className="section-divider" />
-      <div>
-        <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2"><LocationIcon className="w-5 h-5 text-red-400" /> KR Puram Location</h3>
-        <p className="text-gray-400 text-sm mb-4">CCN Christ&apos;s Calvary Telugu Church, Krishnarajapuram (KR Puram), Bengaluru, Karnataka, India</p>
-        <div className="rounded-xl overflow-hidden border border-[#2a3a4e] aspect-video">
-          <iframe src="https://www.google.com/maps?q=CCN%20Christ%27s%20Calvary%20Telugu%20Church%2C%20KR%20Puram%2C%20Bengaluru%2C%20Karnataka&output=embed" width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="CCN Christ's Calvary KR Puram Map" />
+
+      {activeLocation === "horamavu" && (
+        <div>
+          <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2"><LocationIcon className="w-5 h-5 text-red-400" /> Horamavu Campus</h3>
+          <p className="text-gray-400 text-sm mb-4">CCN Christ&apos;s Calvary Telugu Church Campus, near Riyan International School Academy, Horamavu Agara, Horamavu, Bengaluru, Karnataka 560113, India</p>
+          <div className="rounded-xl overflow-hidden border border-[#2a3a4e] aspect-video">
+            <iframe src="https://www.google.com/maps?q=CCN%20Christ%27s%20Calvary%20Telugu%20Church%20Campus%2C%20Horamavu%20Agara%2C%20Horamavu%2C%20Bengaluru%2C%20Karnataka%20560113&output=embed" width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="CCN Christ's Calvary Horamavu Campus Map" />
+          </div>
+          <div className="flex flex-wrap gap-3 mt-3">
+            <a href={horanavuMapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><LocationIcon className="w-4 h-4" /> Open in Maps</a>
+            <a href={`tel:${site.contact.phone}`} className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><PhoneIcon className="w-4 h-4" /> {formatPhone(site.contact.phone)}</a>
+            <button onClick={() => shareLocation("CCN Christ's Calvary — Horamavu Campus", horanavuMapsUrl)} className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><ShareIcon className="w-4 h-4" /> Share</button>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-3 mt-3">
-          <a href="https://www.google.com/maps/search/CCN+Christ's+Calvary+KR+Puram+Bangalore" target="_blank" rel="noopener noreferrer" className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><LocationIcon className="w-4 h-4" /> Open in Maps</a>
+      )}
+
+      {activeLocation === "krpuram" && (
+        <div>
+          <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2"><LocationIcon className="w-5 h-5 text-red-400" /> KR Puram Location</h3>
+          <p className="text-gray-400 text-sm mb-4">CCN Christ&apos;s Calvary Telugu Church, Krishnarajapuram (KR Puram), Bengaluru, Karnataka, India</p>
+          <div className="rounded-xl overflow-hidden border border-[#2a3a4e] aspect-video">
+            <iframe src="https://www.google.com/maps?q=CCN%20Christ%27s%20Calvary%20Telugu%20Church%2C%20KR%20Puram%2C%20Bengaluru%2C%20Karnataka&output=embed" width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="CCN Christ's Calvary KR Puram Map" />
+          </div>
+          <div className="flex flex-wrap gap-3 mt-3">
+            <a href={krPuramMapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><LocationIcon className="w-4 h-4" /> Open in Maps</a>
+            <button onClick={() => shareLocation("CCN Christ's Calvary — KR Puram", krPuramMapsUrl)} className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><ShareIcon className="w-4 h-4" /> Share</button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
-function ContactForm() {
+function ConnectSection() {
   const { site } = useHome();
-  const [form, setForm] = useState({ name: "", phone: "", message: "", time: "" });
-  const [sent, setSent] = useState(false);
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const text = encodeURIComponent(
-      `New enquiry from ${form.name}\nPhone: +91 ${form.phone}\nMessage: ${form.message}\nBest time to call: ${form.time}`
-    );
-    window.open(`${waLink(site.contact.phone)}?text=${text}`, "_blank");
-    setSent(true);
-    setTimeout(() => setSent(false), 3000);
-  };
   return (
     <section id="contact" className="max-w-5xl mx-auto px-4 py-10">
-      <div className="bg-[#1E293B] rounded-2xl p-6 sm:p-8 border border-[#2a3a4e] max-w-xl mx-auto">
-        <h2 className="text-xl font-bold text-white mb-1">Send an Enquiry</h2>
-        <p className="text-gray-400 text-sm mb-6">We usually reply the same day.</p>
-        {sent ? (
-          <div className="text-center py-8"><div className="text-green-400 text-4xl mb-3">✓</div><p className="text-white font-medium">Redirecting to WhatsApp...</p></div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="text-gray-300 text-sm mb-1 block">Your name</label>
-              <input type="text" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full bg-[#0F172A] border border-[#334155] rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors" />
-            </div>
-            <div>
-              <label className="text-gray-300 text-sm mb-1 block">Your mobile number</label>
-              <div className="flex">
-                <span className="bg-[#0F172A] border border-r-0 border-[#334155] rounded-l-lg px-3 py-3 text-gray-400 text-sm">+91</span>
-                <input type="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full bg-[#0F172A] border border-[#334155] rounded-r-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors" />
-              </div>
-            </div>
-            <div>
-              <label className="text-gray-300 text-sm mb-1 block">What do you need?</label>
-              <textarea rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="w-full bg-[#0F172A] border border-[#334155] rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors resize-none" />
-            </div>
-            <div>
-              <label className="text-gray-300 text-sm mb-2 block">Best time to call you</label>
-              <div className="flex gap-3">
-                {["Morning", "Afternoon", "Evening"].map((t) => (
-                  <button type="button" key={t} onClick={() => setForm({ ...form, time: t })} className={`px-4 py-2 rounded-full text-sm font-medium border transition-all ${form.time === t ? "bg-blue-600 border-blue-600 text-white" : "bg-transparent border-[#334155] text-gray-300 hover:border-blue-500"}`}>{t}</button>
-                ))}
-              </div>
-            </div>
-            <button type="submit" className="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-semibold py-3 rounded-lg transition-colors text-sm">Send enquiry</button>
-          </form>
-        )}
+      <div className="bg-[#1E293B] rounded-2xl p-6 sm:p-8 border border-[#2a3a4e] max-w-xl mx-auto text-center">
+        <h2 className="text-xl font-bold text-white mb-2">Connect with Us</h2>
+        <p className="text-gray-400 text-sm mb-6">Reach out to us directly on WhatsApp — we&apos;d love to hear from you.</p>
+        <a href={waLink(site.contact.phone)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-500 text-white px-8 py-3 rounded-full text-sm font-semibold transition-colors shadow-lg shadow-green-900/40">
+          <WhatsAppIcon className="w-5 h-5" /> Connect Us
+        </a>
       </div>
     </section>
   );
@@ -634,7 +636,7 @@ function Footer() {
     <footer className="bg-[#0a1120] border-t border-[#1a2a3e] mt-10">
       <div className="max-w-5xl mx-auto px-4 py-8 text-center">
         <div className="flex justify-center mb-4">
-          <Image src="/logo.jpeg" alt="CCN Christ's Calvary Telugu Church logo" width={1280} height={640} className="h-12 w-auto rounded-lg" />
+          <Image src="/png-logo.png" alt="CCN Christ's Calvary Telugu Church logo" width={1280} height={640} className="h-12 w-auto" />
         </div>
         <h3 className="text-white font-semibold text-lg">{site.hero.title}</h3>
         <p className="text-gray-500 text-sm mt-1">{site.hero.subtitle}</p>
@@ -685,7 +687,7 @@ export default function HomeClient({ site, reviews }: HomeData) {
             <AboutSection />
           </AccordionSection>
         </div>
-        <ContactForm />
+        <ConnectSection />
       </main>
       <Footer />
     </HomeContext.Provider>
