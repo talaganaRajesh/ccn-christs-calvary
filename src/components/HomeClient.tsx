@@ -17,6 +17,28 @@ function useHome(): HomeData {
   return ctx;
 }
 const waLink = (phone: string) => `https://wa.me/${phone.replace(/[^0-9]/g, "")}`;
+/** Pretty-print an Indian number: "+918495895957" → "+91 84958 95957". */
+function formatPhone(phone: string): string {
+  const digits = phone.replace(/[^0-9]/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    const n = digits.slice(2);
+    return `+91 ${n.slice(0, 5)} ${n.slice(5)}`;
+  }
+  return phone;
+}
+/** Render a title with a responsive line break before the last word (matches the original hero). */
+function titleWithBreak(title: string) {
+  const words = title.trim().split(/\s+/);
+  if (words.length < 2) return title;
+  const last = words[words.length - 1];
+  const head = words.slice(0, -1).join(" ");
+  return (
+    <>
+      {head}
+      <br className="hidden sm:block" /> {last}
+    </>
+  );
+}
 
 /* ───────────────── ICON COMPONENTS ───────────────── */
 function PhoneIcon({ className }: { className?: string }) {
@@ -164,7 +186,7 @@ function HeroSection() {
           <p className="text-blue-400 text-xs sm:text-sm tracking-[0.3em] uppercase mb-2 font-semibold">{site.hero.eyebrow}</p>
           <p className="text-gray-300 text-[11px] sm:text-xs tracking-[0.25em] uppercase mb-4">{site.hero.subtitle}</p>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-5 leading-[1.05] tracking-tight">
-            {site.hero.title}
+            {titleWithBreak(site.hero.title)}
           </h1>
           <p className="text-gray-300 text-sm sm:text-base max-w-lg leading-relaxed mb-7">
             {site.hero.description}
@@ -195,7 +217,7 @@ function ContactInfo() {
       <div className="max-w-5xl mx-auto px-4 py-5 flex flex-wrap items-center gap-4 sm:gap-8 justify-center text-sm text-gray-300">
         <a href={`mailto:${email}`} className="flex items-center gap-2 hover:text-white transition-colors"><MailIcon className="w-4 h-4 text-blue-400" />{email}</a>
         <a href={website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white transition-colors"><GlobeIcon className="w-4 h-4 text-blue-400" />{websiteLabel}</a>
-        <a href={`tel:${phone}`} className="flex items-center gap-2 hover:text-white transition-colors"><PhoneIcon className="w-4 h-4 text-blue-400" />{phone}</a>
+        <a href={`tel:${phone}`} className="flex items-center gap-2 hover:text-white transition-colors"><PhoneIcon className="w-4 h-4 text-blue-400" />{formatPhone(phone)}</a>
       </div>
     </section>
   );
@@ -500,7 +522,7 @@ function LocationSection() {
         </div>
         <div className="flex flex-wrap gap-3 mt-3">
           <a href="https://maps.google.com/?cid=2554599046961148333" target="_blank" rel="noopener noreferrer" className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><LocationIcon className="w-4 h-4" /> Open in Maps</a>
-          <a href={`tel:${site.contact.phone}`} className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><PhoneIcon className="w-4 h-4" /> {site.contact.phone}</a>
+          <a href={`tel:${site.contact.phone}`} className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><PhoneIcon className="w-4 h-4" /> {formatPhone(site.contact.phone)}</a>
         </div>
       </div>
       <div className="section-divider" />

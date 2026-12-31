@@ -51,26 +51,41 @@ NEXT_PUBLIC_SANITY_API_VERSION=2024-12-01
 SANITY_REVALIDATE_SECRET=<any long random string>
 ```
 
-Generate a secret with: `openssl rand -hex 32` (or just type a long random string).
-Keep `.env.local` private — it is git-ignored.
+Generate a secret (Windows, in the project folder):
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Copy its output into `SANITY_REVALIDATE_SECRET` (or just type a long random
+string). Keep `.env.local` private — it is git-ignored.
 
 ---
 
 ## Step 3 — Import the starter content (optional but recommended)
 
 This pre-fills Sanity with the site's current content so the team edits real
-text instead of starting from a blank Studio. From the project folder:
+text instead of starting from a blank Studio.
+
+**Do step 2 first** — the CLI reads your project id from `.env.local`, so that
+file must exist before these commands. Then, from the project folder:
 
 ```bash
 npx sanity login
 npx sanity dataset import sanity/seed.ndjson production
 ```
 
-If the CLI can't find your project, run it once as:
+Run it once. If you ever need to re-import, add `--replace` to overwrite the
+existing documents:
 `npx sanity dataset import sanity/seed.ndjson production --replace`
-and, if prompted, select the project you created in step 1.
 
-(Skip this step if you'd rather enter everything by hand in the Studio.)
+**If you skip this step:** the Studio starts empty. The site keeps showing the
+built-in default text and reviews until you create and publish a **Site
+Settings** document — but note that once that document exists, the **live
+stream and CCN Radio** sections read only from it. If you leave their URL/poster
+fields blank, those sections turn off (treated as "no stream / off-air"), rather
+than falling back to the built-in URLs. Importing the seed avoids this by
+pre-filling them.
 
 ---
 
@@ -119,7 +134,17 @@ Sanity **manage** → your project → **API → Webhooks → Create webhook**:
 
 ---
 
-## Step 7 — Deploy & edit
+## Step 7 — Invite the church team (so they can edit)
+
+Only people you invite to the Sanity project can log in to `/studio`. In
+**https://www.sanity.io/manage** → your project → **Members → Invite members**,
+enter each person's email and give them the **Editor** role (Editor can create,
+edit and publish content but can't change project settings or billing). They'll
+get an email to accept and set a password.
+
+---
+
+## Step 8 — Deploy & edit
 
 1. Commit and push (code is already committed on `main`).
 2. After Vercel deploys, open **`https://YOUR-PRODUCTION-DOMAIN/studio`** and log

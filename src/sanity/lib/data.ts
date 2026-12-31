@@ -74,22 +74,17 @@ function resolveSiteData(raw: RawSettings): SiteData {
       facebook: str(raw.facebook, d.social.facebook),
       instagram: str(raw.instagram, d.social.instagram),
     },
+    // Live & radio are AUTHORITATIVE once a settings document exists, so the
+    // team can hide the player / go off air / remove an old poster by clearing
+    // the fields. Defaults only apply when there is no document (early return).
     live: {
-      countdownTarget: strOrDefault(raw.countdownTarget, d.live.countdownTarget),
-      streamUrl: str(raw.liveStreamUrl, d.live.streamUrl),
-      thumbnailUrl: resolveImage(
-        raw.liveThumbnail,
-        raw.liveThumbnailUrl,
-        d.live.thumbnailUrl
-      ),
+      countdownTarget: strOrDefault(raw.countdownTarget, ""),
+      streamUrl: typeof raw.liveStreamUrl === "string" ? raw.liveStreamUrl : "",
+      thumbnailUrl: resolveImage(raw.liveThumbnail, raw.liveThumbnailUrl, ""),
     },
     radio: {
-      streamUrl: str(raw.radioStreamUrl, d.radio.streamUrl),
-      thumbnailUrl: resolveImage(
-        raw.radioThumbnail,
-        raw.radioThumbnailUrl,
-        d.radio.thumbnailUrl
-      ),
+      streamUrl: typeof raw.radioStreamUrl === "string" ? raw.radioStreamUrl : "",
+      thumbnailUrl: resolveImage(raw.radioThumbnail, raw.radioThumbnailUrl, ""),
     },
     serviceTimes:
       serviceTimes.length > 0
