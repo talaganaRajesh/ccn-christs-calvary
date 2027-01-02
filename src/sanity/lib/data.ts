@@ -78,7 +78,7 @@ function resolveSiteData(raw: RawSettings): SiteData {
     // team can hide the player / go off air / remove an old poster by clearing
     // the fields. Defaults only apply when there is no document (early return).
     live: {
-      countdownTarget: strOrDefault(raw.countdownTarget, ""),
+      countdownTarget: str(raw.countdownTarget, d.live.countdownTarget),
       streamUrl: typeof raw.liveStreamUrl === "string" ? raw.liveStreamUrl : "",
       thumbnailUrl: resolveImage(raw.liveThumbnail, raw.liveThumbnailUrl, ""),
     },

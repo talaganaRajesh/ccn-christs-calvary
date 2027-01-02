@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://christcalvary.com"),
+  metadataBase: new URL("https://ccnchristscalvary.org"),
   title: "CCN Christ's Calvary Telugu Church | A Telugu Church in Bangalore",
   description:
     "CCN Christ's Calvary is a Telugu-speaking church in Bangalore offering worship services, biblical teaching, and church fellowship. Locations at Horamavu & KR Puram. Sunday Service at 10:00 AM. Join us for prayer, worship, and community.",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://christcalvary.com",
+    url: "https://ccnchristscalvary.org",
     siteName: "CCN Christ's Calvary",
     title: "CCN Christ's Calvary | A Telugu Church in Bangalore",
     description:
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     images: ["/images/hero-poster.png"],
   },
   alternates: {
-    canonical: "https://christcalvary.com",
+    canonical: "https://ccnchristscalvary.org",
   },
   category: "religion",
 };

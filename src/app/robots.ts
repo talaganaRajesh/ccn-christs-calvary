@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/studio", "/api/"],
       },
     ],
-    sitemap: "https://christcalvary.com/sitemap.xml",
+    sitemap: "https://ccnchristscalvary.org/sitemap.xml",
   };
 }

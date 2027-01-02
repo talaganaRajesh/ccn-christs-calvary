@@ -74,7 +74,7 @@ export const DEFAULT_SITE: SiteData = {
   contact: {
     phone: "+918495895957",
     email: "ccnconnect@christcalvary.com",
-    website: "https://christcalvary.com",
+    website: "https://ccnchristscalvary.org",
   },
   social: {
     youtube: "https://www.youtube.com/@ccnchristscalvaryteluguchurch",
@@ -82,7 +82,7 @@ export const DEFAULT_SITE: SiteData = {
     instagram: "https://www.instagram.com/ccnchristscalvaryteluguchurch",
   },
   live: {
-    countdownTarget: "",
+    countdownTarget: "2027-01-03T04:30:00Z",
     streamUrl:
       "https://www.ccnstreammcp.christcalvary.com:2020/VideoPlayer/ccn360?autoplay=1",
     thumbnailUrl:

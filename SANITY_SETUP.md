@@ -8,7 +8,7 @@ Until the steps below are done, the site keeps working and shows the **built-in
 default content** (the current text, reviews, live/radio URLs) — it never goes
 blank. Do these steps once to switch it over to Sanity.
 
-> You do these parts because they need your Sanity login and your Vercel
+> You do these parts because they need your Sanity login and your your hosting provider (xCloud)
 > account — I can't do them for you. Each step says exactly what to click.
 
 ---
@@ -95,13 +95,13 @@ In **https://www.sanity.io/manage** → your project → **API** → **CORS orig
 add these, each with **Allow credentials** ticked:
 
 - `http://localhost:3000`  (for local development)
-- `https://YOUR-PRODUCTION-DOMAIN`  (e.g. `https://christcalvary.com` and/or your `*.vercel.app` URL)
+- `https://YOUR-PRODUCTION-DOMAIN`  (e.g. `https://ccnchristscalvary.org`)
 
 ---
 
-## Step 5 — Set the environment variables in Vercel
+## Step 5 — Set the environment variables in your hosting provider (xCloud)
 
-Vercel → your project → **Settings → Environment Variables**. Add the same four
+your hosting provider (xCloud) → your project → **Settings → Environment Variables**. Add the same four
 variables for **Production** and **Preview**:
 
 | Name | Value |
@@ -153,11 +153,11 @@ password is set up in advance.
 
 ## Step 8 — Deploy & edit
 
-1. **Set the Vercel env vars (Step 5) first**, then commit and push (code is
+1. **Set the your hosting provider (xCloud) env vars (Step 5) first**, then commit and push (code is
    already committed on `main`). If you push before the env vars exist, the
    deployed build uses the placeholder id and shows default content — just add
    the vars and redeploy.
-2. After Vercel deploys, open **`https://YOUR-PRODUCTION-DOMAIN/studio`** and log
+2. After your hosting provider (xCloud) deploys, open **`https://YOUR-PRODUCTION-DOMAIN/studio`** and log
    in with your Sanity account. You'll see **Site Settings** (one document) and
    **Reviews**.
 3. Edit, press **Publish**. The site updates within seconds (webhook) or ~1 min.
@@ -173,11 +173,11 @@ Change it back afterward.
 
 If it does **not** change, the site is on defaults — check these three:
 
-1. The Vercel env vars are set for **Production** and you **redeployed** after
+1. The your hosting provider (xCloud) env vars are set for **Production** and you **redeployed** after
    adding them (Step 5).
 2. The dataset is **Public** (Step 1) — a private dataset returns nothing to the
    public site, so it falls back to defaults.
-3. The webhook secret in Vercel matches the one in the Sanity webhook (Step 6);
+3. The webhook secret in your hosting provider (xCloud) matches the one in the Sanity webhook (Step 6);
    without it, edits still appear within ~1 minute but not instantly.
 
 > **Images:** For the live/radio posters you can either upload an image in the

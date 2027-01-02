@@ -144,6 +144,33 @@ function PlayIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+function GooglePlayIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.199l2.302 2.302a1 1 0 010 1.38l-2.302 2.302L15.396 13l2.302-2.492zM5.864 2.658L16.8 8.99l-2.302 2.303L5.864 2.658z" />
+    </svg>
+  );
+}
+function RadioIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" /><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.4" />
+      <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.4" /><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" />
+      <circle cx="12" cy="12" r="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+/* ───────────────── HELPERS ───────────────── */
+/** Scroll to the live/radio section accordion and auto-play the video. */
+function scrollToLive(target: "radio" | "prayer") {
+  const id = target === "radio" ? "accordion-ccn-radio" : "accordion-live-services";
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.dispatchEvent(new CustomEvent("ccn-autoplay", { detail: target }));
+  }
+}
 
 /* ───────────────── SECTION COMPONENTS ───────────────── */
 
@@ -200,14 +227,14 @@ function HeroSection() {
             {site.hero.description}
           </p>
           <div className="flex gap-2.5 sm:gap-3">
-            <a href={`tel:${site.contact.phone}`} className="flex-1 sm:flex-none justify-center bg-blue-600 hover:bg-blue-500 text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-blue-900/40 whitespace-nowrap">
-              <PhoneIcon className="w-4 h-4" /> Call Us
-            </a>
-            <a href={waLink(site.contact.phone)} target="_blank" rel="noopener noreferrer" className="flex-1 sm:flex-none justify-center bg-emerald-500 hover:bg-emerald-400 text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-emerald-900/40 whitespace-nowrap">
-              <WhatsAppIcon className="w-4 h-4" /> WhatsApp
-            </a>
-            <a href={site.social.youtube} target="_blank" rel="noopener noreferrer" className="flex-1 sm:flex-none justify-center bg-red-600 hover:bg-red-500 text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold transition-all flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-red-900/40 whitespace-nowrap">
-              <YouTubeIcon className="w-4 h-4" /> Watch Live
+            <button onClick={() => scrollToLive("radio")} className="liquid-glass liquid-glass-blue flex-1 sm:flex-none justify-center text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+              <RadioIcon className="w-4 h-4" /> CCN Radio
+            </button>
+            <button onClick={() => scrollToLive("prayer")} className="liquid-glass liquid-glass-green flex-1 sm:flex-none justify-center text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+              <PrayerIcon className="w-4 h-4" /> Prayer Live
+            </button>
+            <a href={site.social.youtube} target="_blank" rel="noopener noreferrer" className="liquid-glass liquid-glass-red flex-1 sm:flex-none justify-center text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+              <YouTubeIcon className="w-4 h-4" /> YouTube
             </a>
           </div>
         </div>
@@ -270,10 +297,23 @@ function SocialLinks() {
   );
 }
 
-function AccordionSection({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+function AccordionSection({ title, children, defaultOpen = false, id }: { title: string; children: React.ReactNode; defaultOpen?: boolean; id?: string }) {
   const [open, setOpen] = useState(defaultOpen);
+
+  useEffect(() => {
+    if (!id) return;
+    const onAutoplay = (e: Event) => {
+      const target = (e as CustomEvent).detail;
+      if ((target === "radio" && id === "accordion-ccn-radio") || (target === "prayer" && id === "accordion-live-services")) {
+        setOpen(true);
+      }
+    };
+    window.addEventListener("ccn-autoplay", onAutoplay);
+    return () => window.removeEventListener("ccn-autoplay", onAutoplay);
+  }, [id]);
+
   return (
-    <div className="max-w-5xl mx-auto px-4 mb-4">
+    <div id={id} className="max-w-5xl mx-auto px-4 mb-4">
       <button onClick={() => setOpen(!open)} className="w-full bg-[#1E293B] hover:bg-[#253347] rounded-xl px-6 py-4 flex items-center justify-between border border-[#2a3a4e] transition-colors">
         <div className="flex items-center gap-3">
           <div className="w-8 h-[2px] bg-blue-500 rounded" />
@@ -339,8 +379,12 @@ function HlsVideo({ src, poster }: { src: string; poster?: string }) {
 }
 
 /* Thumbnail poster with a play button; on click, loads the iframe/HLS player. */
-function LivePlayer({ streamUrl, thumbnailUrl, label }: { streamUrl: string; thumbnailUrl: string; label: string }) {
+function LivePlayer({ streamUrl, thumbnailUrl, label, forcePlay }: { streamUrl: string; thumbnailUrl: string; label: string; forcePlay?: boolean }) {
   const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (forcePlay && streamUrl) setPlaying(true);
+  }, [forcePlay, streamUrl]);
 
   if (streamUrl && playing) {
     return (
@@ -393,6 +437,15 @@ function LiveServicesSection() {
   const { countdownTarget, streamUrl, thumbnailUrl } = site.live;
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [isLive, setIsLive] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(false);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      if ((e as CustomEvent).detail === "prayer") setAutoPlay(true);
+    };
+    window.addEventListener("ccn-autoplay", handler);
+    return () => window.removeEventListener("ccn-autoplay", handler);
+  }, []);
 
   const calculateCountdown = useCallback(() => {
     if (!countdownTarget) return;
@@ -438,7 +491,7 @@ function LiveServicesSection() {
             <span className="w-2.5 h-2.5 bg-red-500 rounded-full pulse-red" />
             <span className="text-sm font-semibold uppercase tracking-wider text-white">Live Screen</span>
           </div>
-          <LivePlayer streamUrl={streamUrl} thumbnailUrl={thumbnailUrl} label="Live service" />
+          <LivePlayer streamUrl={streamUrl} thumbnailUrl={thumbnailUrl} label="Live service" forcePlay={autoPlay} />
         </div>
       )}
       <div className="text-center">
@@ -453,6 +506,15 @@ function LiveServicesSection() {
 function RadioSection() {
   const { site } = useHome();
   const { streamUrl, thumbnailUrl } = site.radio;
+  const [autoPlay, setAutoPlay] = useState(false);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      if ((e as CustomEvent).detail === "radio") setAutoPlay(true);
+    };
+    window.addEventListener("ccn-autoplay", handler);
+    return () => window.removeEventListener("ccn-autoplay", handler);
+  }, []);
 
   if (!streamUrl && !thumbnailUrl) {
     return <p className="text-gray-500 text-sm text-center py-2">CCN Radio is currently off air.</p>;
@@ -463,7 +525,7 @@ function RadioSection() {
       <p className="text-gray-400 text-sm">
         Tune in to CCN Radio — Sunday live worship and the Word, streaming online.
       </p>
-      <LivePlayer streamUrl={streamUrl} thumbnailUrl={thumbnailUrl} label="CCN Radio" />
+      <LivePlayer streamUrl={streamUrl} thumbnailUrl={thumbnailUrl} label="CCN Radio" forcePlay={autoPlay} />
     </div>
   );
 }
@@ -650,6 +712,11 @@ function Footer() {
             <a key={i} href={l.href} target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-white transition-colors">{l.icon}</a>
           ))}
         </div>
+        <div className="mt-5">
+          <a href="https://play.google.com/store/apps/details?id=com.christscalvary_mobile_app&pcampaignid=web_share" target="_blank" rel="noopener noreferrer" className="liquid-glass liquid-glass-green inline-flex items-center gap-2 text-white px-6 py-2.5 rounded-full text-sm font-semibold">
+            <GooglePlayIcon className="w-5 h-5" /> Get it on Google Play
+          </a>
+        </div>
         <p className="text-gray-600 text-xs mt-6">© 2026 {site.hero.title}. All rights reserved.</p>
       </div>
     </footer>
@@ -668,16 +735,16 @@ export default function HomeClient({ site, reviews }: HomeData) {
         <SocialLinks />
         <div className="section-divider" />
         <div className="py-6">
-          <AccordionSection title="Live Services" defaultOpen>
+          <AccordionSection title="Live Services" defaultOpen id="accordion-live-services">
             <LiveServicesSection />
           </AccordionSection>
-          <AccordionSection title="CCN Radio">
+          <AccordionSection title="CCN Radio" id="accordion-ccn-radio">
             <RadioSection />
           </AccordionSection>
           <AccordionSection title="Service Times" defaultOpen>
             <ServiceTimesSection />
           </AccordionSection>
-          <AccordionSection title="Google Reviews">
+          <AccordionSection title="Google Reviews" defaultOpen>
             <ReviewsSection />
           </AccordionSection>
           <AccordionSection title="Location">
