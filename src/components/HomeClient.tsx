@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef, createContext, useContext } from "react";
 import Image from "next/image";
 import { QRCodeSVG } from "qrcode.react";
+import AddToHomeScreen from "@/components/AddToHomeScreen";
 import type { SiteData, ReviewItem } from "@/sanity/lib/defaults";
 
 /* ───────────────── CONTEXT ───────────────── */
@@ -161,6 +162,22 @@ function RadioIcon({ className }: { className?: string }) {
   );
 }
 
+function GiveIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+    </svg>
+  );
+}
+function BibleIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 19.5A2.5 2.5 0 016.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
+      <line x1="12" y1="6" x2="12" y2="13" /><line x1="8.5" y1="9.5" x2="15.5" y2="9.5" />
+    </svg>
+  );
+}
+
 /* ───────────────── HELPERS ───────────────── */
 /** Scroll to the live/radio section accordion and auto-play the video. */
 function scrollToLive(target: "radio" | "prayer") {
@@ -190,8 +207,8 @@ function Navbar() {
           <span className="text-white font-semibold text-sm hidden sm:block">Christ&apos;s Calvary</span>
         </a>
         <div className="flex items-center gap-3">
-          <a href={`tel:${site.contact.phone}`} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5">
-            <PhoneIcon className="w-4 h-4" /> Call
+          <a href="https://rzp.io/rzp/9DLHx42x" target="_blank" rel="noopener noreferrer" className="bg-yellow-500 hover:bg-yellow-400 text-black px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5">
+            <GiveIcon className="w-4 h-4" /> Give
           </a>
           <a href={waLink(site.contact.phone)} target="_blank" rel="noopener noreferrer" className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5">
             <WhatsAppIcon className="w-4 h-4" /> WhatsApp
@@ -231,7 +248,7 @@ function HeroSection() {
               <RadioIcon className="w-4 h-4" /> CCN Radio
             </button>
             <button onClick={() => scrollToLive("prayer")} className="liquid-glass liquid-glass-green flex-1 sm:flex-none justify-center text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
-              <PrayerIcon className="w-4 h-4" /> Prayer Live
+              <PlayIcon className="w-4 h-4" /> Watch Live
             </button>
             <a href={site.social.youtube} target="_blank" rel="noopener noreferrer" className="liquid-glass liquid-glass-red flex-1 sm:flex-none justify-center text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
               <YouTubeIcon className="w-4 h-4" /> YouTube
@@ -269,6 +286,9 @@ function QRCodeSection() {
         <div>
           <h3 className="text-lg font-semibold text-white mb-1">Scan to open</h3>
           <p className="text-gray-400 text-sm">Share this card anywhere — scan the QR code to visit our website instantly.</p>
+          <div className="mt-4">
+            <AddToHomeScreen />
+          </div>
         </div>
       </div>
     </section>
@@ -314,7 +334,7 @@ function AccordionSection({ title, children, defaultOpen = false, id }: { title:
 
   return (
     <div id={id} className="max-w-5xl mx-auto px-4 mb-4">
-      <button onClick={() => setOpen(!open)} className="w-full bg-[#1E293B] hover:bg-[#253347] rounded-xl px-6 py-4 flex items-center justify-between border border-[#2a3a4e] transition-colors">
+      <button onClick={() => setOpen(!open)} className="w-full liquid-glass-panel rounded-xl px-6 py-4 flex items-center justify-between transition-all">
         <div className="flex items-center gap-3">
           <div className="w-8 h-[2px] bg-blue-500 rounded" />
           <span className="text-sm font-semibold tracking-wider uppercase text-white">{title}</span>
@@ -554,6 +574,7 @@ function ServiceTimesSection() {
 function ReviewsSection() {
   const { site, reviews } = useHome();
   const { rating, count, googleUrl } = site.reviewsSummary;
+  const writeReviewUrl = "https://search.google.com/local/writereview?placeid=ChIJdTBDhNkRrjsRrbGrYUzCcyM";
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 mb-4">
@@ -575,8 +596,42 @@ function ReviewsSection() {
           </div>
         ))}
       </div>
-      <div className="text-center pt-2">
+      <div className="flex flex-col items-center gap-2 pt-2">
         <a href={googleUrl} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300 text-sm font-medium transition-colors">See all reviews on Google →</a>
+        <a href={writeReviewUrl} target="_blank" rel="noopener noreferrer" className="liquid-glass liquid-glass-blue inline-flex items-center gap-2 text-white px-6 py-2.5 rounded-full text-sm font-semibold">
+          <StarIcon className="w-4 h-4 text-yellow-400" filled /> Write a Review
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function DailyBibleVerseSection() {
+  return (
+    <div className="space-y-4">
+      <p className="text-gray-400 text-sm">Today&apos;s daily Bible verse from CCN Christ&apos;s Calvary.</p>
+      <div className="rounded-xl overflow-hidden border border-[#2a3a4e]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="https://ccntelugu.christcalvary.com/daily%20verse/jan%202027/ccn%20daily%20bible%20verse.webp" alt="CCN Daily Bible Verse" className="w-full h-auto" />
+      </div>
+    </div>
+  );
+}
+
+function GiveNowSection() {
+  return (
+    <div className="space-y-4">
+      <p className="text-gray-400 text-sm">
+        At CCN Christ&apos;s Calvary (TGS CCN Ministries), we believe that giving is not a burden but a blessing. Your offerings and tithes help us continue spreading God&apos;s love.
+      </p>
+      <div className="rounded-xl overflow-hidden border border-[#2a3a4e]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="https://ccntelugu.christcalvary.com/daily%20verse/jan%202027/Give%20now%202027.webp" alt="Give Now - CCN Ministries" className="w-full h-auto" />
+      </div>
+      <div className="text-center">
+        <a href="https://rzp.io/rzp/9DLHx42x" target="_blank" rel="noopener noreferrer" className="liquid-glass liquid-glass-green inline-flex items-center gap-2 text-white px-8 py-3 rounded-full text-sm font-semibold">
+          <GiveIcon className="w-5 h-5" /> Give Now
+        </a>
       </div>
     </div>
   );
@@ -741,17 +796,23 @@ export default function HomeClient({ site, reviews }: HomeData) {
           <AccordionSection title="CCN Radio" id="accordion-ccn-radio">
             <RadioSection />
           </AccordionSection>
-          <AccordionSection title="Service Times" defaultOpen>
+          <AccordionSection title="CCN Today's Bible Verse" defaultOpen>
+            <DailyBibleVerseSection />
+          </AccordionSection>
+          <AccordionSection title="Service Time" defaultOpen>
             <ServiceTimesSection />
+          </AccordionSection>
+          <AccordionSection title="About Us">
+            <AboutSection />
           </AccordionSection>
           <AccordionSection title="Google Reviews" defaultOpen>
             <ReviewsSection />
           </AccordionSection>
+          <AccordionSection title="Give Now">
+            <GiveNowSection />
+          </AccordionSection>
           <AccordionSection title="Location">
             <LocationSection />
-          </AccordionSection>
-          <AccordionSection title="About Us">
-            <AboutSection />
           </AccordionSection>
         </div>
         <ConnectSection />

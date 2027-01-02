@@ -90,13 +90,19 @@ export const DEFAULT_SITE: SiteData = {
   },
   radio: {
     streamUrl:
-      "https://www.ccnstreammcp.christcalvary.com:2020/VideoPlayer/ccn360?autoplay=1",
+      "https://www.ccnstreammcp.christcalvary.com:2020/AudioPlayer/radioccn?mount=&",
     thumbnailUrl:
       "https://ccntelugu.christcalvary.com/web/radioccn%20sunday%20live.webp",
   },
   serviceTimes: [
-    { title: "Sunday Service", time: "10:00 AM", frequency: "Every Sunday", kind: "service" },
-    { title: "Friday Fasting Prayer", time: "7:00 PM", frequency: "Every Friday", kind: "prayer" },
+    { title: "Women's Fellowship", time: "11:00 AM", frequency: "Monday – Friday", kind: "prayer" },
+    { title: "Fasting Prayer", time: "7:00 PM", frequency: "Every Friday", kind: "prayer" },
+    { title: "Sunday School", time: "9:30 AM", frequency: "Every Sunday", kind: "service" },
+    { title: "Youth Service", time: "9:30 AM", frequency: "Every Sunday", kind: "service" },
+    { title: "Special Monthly Fasting Prayer", time: "10:00 AM", frequency: "2nd Saturday of every month", kind: "prayer" },
+    { title: "Bible Study", time: "8:00 PM", frequency: "1st Wednesday of every month", kind: "service" },
+    { title: "Cottage Prayer", time: "7:00 PM", frequency: "Every Saturday", kind: "prayer" },
+    { title: "Sunday Service", time: "10:00 AM", frequency: "Horamavu Campus", kind: "service" },
   ],
   officeHours:
     "Office Hours: Monday – Saturday, 10 AM – 8 PM | Sunday, 10 AM – 12 PM",
