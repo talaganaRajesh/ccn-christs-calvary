@@ -10,11 +10,11 @@ function StructuredData({ site }: { site: SiteData }) {
     name: "CCN Christ's Calvary Telugu Church",
     alternateName: "CCN Christ's Calvary",
     description: site.seo.schemaDescription,
-    url: site.contact.website,
+    url: "https://ccnchristscalvary.org",
     telephone: site.contact.phone,
     email: site.contact.email,
     foundingDate: "2012",
-    image: new URL(site.seo.image.url, site.contact.website).href,
+    image: new URL(site.seo.image.url, "https://ccnchristscalvary.org").href,
     address: [
       { "@type": "PostalAddress", streetAddress: "CCN Christ's Calvary Telugu Church Campus, near Riyan International School Academy, Horamavu Agara", addressLocality: "Horamavu, Bengaluru", addressRegion: "Karnataka", postalCode: "560113", addressCountry: "IN" },
       { "@type": "PostalAddress", streetAddress: "CCN Christ's Calvary Telugu Church", addressLocality: "KR Puram, Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" },

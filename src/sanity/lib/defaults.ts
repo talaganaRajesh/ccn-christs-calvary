@@ -7,6 +7,8 @@
  * (sanity/seed.ndjson) is generated from these same values.
  */
 
+import { resolveText, type TextKey } from "./text";
+
 export interface ServiceTime {
   title: string;
   time: string;
@@ -22,7 +24,21 @@ export interface ReviewItem {
   text: string;
 }
 
+export interface Location {
+  name: string;
+  heading: string;
+  address: string;
+  /** What the embedded map searches for; falls back to the address. */
+  mapSearch: string;
+  mapsLink: string;
+  showPhone: boolean;
+}
+
 export interface SiteData {
+  text: Record<TextKey, string>;
+  images: { logo: string; hero: string; verse: string; give: string };
+  links: { give: string; writeReview: string; playStore: string };
+  locations: Location[];
   hero: {
     eyebrow: string;
     subtitle: string;
@@ -77,6 +93,36 @@ export interface SiteData {
 }
 
 export const DEFAULT_SITE: SiteData = {
+  text: resolveText(),
+  images: {
+    logo: "/png-logo.png",
+    hero: "/images/hero-2g-poster.webp",
+    verse: "https://ccntelugu.christcalvary.com/daily%20verse/jan%202027/ccn%20daily%20bible%20verse.webp",
+    give: "https://ccntelugu.christcalvary.com/daily%20verse/jan%202027/Give%20now%202027.webp",
+  },
+  links: {
+    give: "https://rzp.io/rzp/9DLHx42x",
+    writeReview: "https://search.google.com/local/writereview?placeid=ChIJdTBDhNkRrjsRrbGrYUzCcyM",
+    playStore: "https://play.google.com/store/apps/details?id=com.christscalvary_mobile_app&pcampaignid=web_share",
+  },
+  locations: [
+    {
+      name: "Horamavu",
+      heading: "Horamavu Campus",
+      address: "CCN Christ's Calvary Telugu Church Campus, near Riyan International School Academy, Horamavu Agara, Horamavu, Bengaluru, Karnataka 560113, India",
+      mapSearch: "CCN Christ's Calvary Telugu Church Campus, Horamavu Agara, Horamavu, Bengaluru, Karnataka 560113",
+      mapsLink: "https://maps.google.com/?cid=2554599046961148333",
+      showPhone: true,
+    },
+    {
+      name: "KR Puram",
+      heading: "KR Puram Location",
+      address: "CCN Christ's Calvary Telugu Church, Krishnarajapuram (KR Puram), Bengaluru, Karnataka, India",
+      mapSearch: "CCN Christ's Calvary Telugu Church, KR Puram, Bengaluru, Karnataka",
+      mapsLink: "https://www.google.com/maps/search/CCN+Christ's+Calvary+KR+Puram+Bangalore",
+      showPhone: false,
+    },
+  ],
   hero: {
     eyebrow: "Pastor Vijay Bernard",
     subtitle: "A Telugu Church in Bangalore",
@@ -95,7 +141,7 @@ export const DEFAULT_SITE: SiteData = {
     instagram: "https://www.instagram.com/ccnchristscalvaryteluguchurch",
   },
   live: {
-    countdownTarget: "2027-01-03T04:30:00Z",
+    countdownTarget: "",
     streamUrl:
       "https://www.ccnstreammcp.christcalvary.com:2020/VideoPlayer/ccn360?autoplay=1",
     thumbnailUrl:

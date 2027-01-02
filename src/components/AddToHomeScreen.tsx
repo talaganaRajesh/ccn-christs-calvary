@@ -31,7 +31,7 @@ const noSubscribe = () => () => {};
 const serverFalse = () => false;
 
 /** "Add to Home Screen" button: native install prompt where the browser offers one, manual steps otherwise. */
-export default function AddToHomeScreen() {
+export default function AddToHomeScreen({ label, iosSteps, otherSteps }: { label: string; iosSteps: string; otherSteps: string }) {
   const runningStandalone = useSyncExternalStore(subscribeStandalone, getStandalone, serverFalse);
   const ios = useSyncExternalStore(noSubscribe, getIOS, serverFalse);
   const [justInstalled, setJustInstalled] = useState(false);
@@ -71,9 +71,7 @@ export default function AddToHomeScreen() {
     setShowSteps((s) => !s);
   }
 
-  const steps = ios
-    ? "Tap the Share button in Safari, then choose \u201cAdd to Home Screen\u201d."
-    : "Open your browser menu and choose \u201cInstall app\u201d or \u201cAdd to Home Screen\u201d.";
+  const steps = ios ? iosSteps : otherSteps;
 
   return (
     <div className="flex flex-col items-center gap-2">
@@ -87,7 +85,7 @@ export default function AddToHomeScreen() {
           <line x1="12" y1="15" x2="12" y2="9" />
           <polyline points="9 12 12 15 15 12" />
         </svg>
-        Add to Home Screen
+        {label}
       </button>
       {showSteps && !deferred && <p className="text-gray-400 text-xs text-center max-w-xs">{steps}</p>}
     </div>

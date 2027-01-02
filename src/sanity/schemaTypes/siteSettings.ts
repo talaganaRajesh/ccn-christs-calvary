@@ -1,4 +1,16 @@
 import { defineType, defineField } from "sanity";
+// Relative imports: the Sanity CLI reads this file without the @/ alias.
+import { DEFAULT_SITE } from "../lib/defaults";
+import { TEXT, TEXT_SECTIONS } from "../lib/text";
+
+const picture = (name: string, title: string, description: string) =>
+  defineField({ name, title, description, type: "image", group: "pictures", options: { hotspot: true } });
+
+const pictureUrl = (name: string, title: string, placeholder: string) =>
+  defineField({ name, title, type: "url", group: "pictures", placeholder, validation: (r) => r.uri({ scheme: ["http", "https"] }) });
+
+const link = (name: string, title: string, placeholder: string) =>
+  defineField({ name, title, type: "url", group: "links", placeholder, validation: (r) => r.uri({ scheme: ["http", "https"] }) });
 
 /**
  * Site Settings — a single (singleton) document that holds all editable
@@ -17,6 +29,10 @@ export const siteSettings = defineType({
     { name: "services", title: "Service Times" },
     { name: "about", title: "About" },
     { name: "reviews", title: "Reviews summary" },
+    { name: "pictures", title: "Pictures" },
+    { name: "links", title: "Links" },
+    { name: "locations", title: "Locations" },
+    { name: "text", title: "Headings & buttons" },
     { name: "seo", title: "SEO (Google & sharing)" },
   ],
 
@@ -165,6 +181,60 @@ export const siteSettings = defineType({
     defineField({ name: "reviewsRating", title: "Average rating (e.g. 5.0)", type: "string", group: "reviews" }),
     defineField({ name: "reviewsCount", title: "Number of Google reviews", type: "number", group: "reviews" }),
     defineField({ name: "reviewsGoogleUrl", title: "Google reviews URL", type: "url", group: "reviews" }),
+
+    // ---------------- Pictures ----------------
+    picture("logoImage", "Logo (top bar and footer)", "Empty = current logo."),
+    picture("heroImage", "Top background picture", "Large picture behind the welcome text. Empty = current picture."),
+    picture("verseImage", "Daily Bible verse picture (upload)", "Upload here, OR paste a link below."),
+    pictureUrl("verseImageUrl", "…or daily Bible verse picture link", DEFAULT_SITE.images.verse),
+    picture("giveImage", "Give Now picture (upload)", "Upload here, OR paste a link below."),
+    pictureUrl("giveImageUrl", "…or Give Now picture link", DEFAULT_SITE.images.give),
+
+    // ---------------- Links ----------------
+    link("giveUrl", "Giving / payment link", DEFAULT_SITE.links.give),
+    link("writeReviewUrl", "\"Write a Review\" link", DEFAULT_SITE.links.writeReview),
+    link("playStoreUrl", "Google Play app link", DEFAULT_SITE.links.playStore),
+
+    // ---------------- Locations ----------------
+    defineField({
+      name: "locations",
+      title: "Church locations",
+      description: "Leave empty to keep the current Horamavu and KR Puram entries. If you add any, add ALL your locations: this list replaces them.",
+      type: "array",
+      group: "locations",
+      of: [
+        defineField({
+          name: "location",
+          type: "object",
+          fields: [
+            defineField({ name: "name", title: "Button name (e.g. Horamavu)", type: "string", validation: (r) => r.required() }),
+            defineField({ name: "heading", title: "Heading (e.g. Horamavu Campus)", type: "string" }),
+            defineField({ name: "address", title: "Address", type: "text", rows: 2, validation: (r) => r.required() }),
+            defineField({ name: "mapSearch", title: "Map search (optional)", description: "Only if the map shows the wrong place. Empty = the address is used.", type: "string" }),
+            defineField({ name: "mapsLink", title: "Google Maps link", description: "In Google Maps: Share → Copy link.", type: "url", validation: (r) => r.required() }),
+            defineField({ name: "showPhone", title: "Show phone number here", type: "boolean", initialValue: false }),
+          ],
+          preview: { select: { title: "name", subtitle: "address" } },
+        }),
+      ],
+    }),
+
+    // ---------------- Headings & buttons ----------------
+    defineField({
+      name: "text",
+      title: "Headings, buttons and messages",
+      description: "The grey text in each box is what the website shows now. Type only in the boxes you want to change.",
+      type: "object",
+      group: "text",
+      fieldsets: Object.entries(TEXT_SECTIONS).map(([name, title]) => ({
+        name,
+        title,
+        options: { collapsible: true, collapsed: true },
+      })),
+      fields: Object.entries(TEXT).map(([name, [fieldset, title, placeholder]]) =>
+        defineField({ name, title, type: "string", fieldset, placeholder })
+      ),
+    }),
 
     // ---------------- SEO ----------------
     // Every field is optional: empty ones fall back to the built-in values

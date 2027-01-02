@@ -7,7 +7,9 @@ import {
   type SiteData,
   type ReviewItem,
   type ServiceTime,
+  type Location,
 } from "@/sanity/lib/defaults";
+import { resolveText } from "@/sanity/lib/text";
 
 /** Cache tags — the revalidate webhook invalidates these by Sanity _type. */
 export const SETTINGS_TAG = "siteSettings";
@@ -24,7 +26,11 @@ const SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   reviewsRating, reviewsCount, reviewsGoogleUrl,
   seoTitle, seoDescription, seoKeywords,
   shareTitle, shareDescription, shareImage,
-  googleVerification
+  googleVerification,
+  text, logoImage, heroImage,
+  verseImage, verseImageUrl, giveImage, giveImageUrl,
+  giveUrl, writeReviewUrl, playStoreUrl,
+  locations[]{ name, heading, address, mapSearch, mapsLink, showPhone }
 }`;
 
 const REVIEWS_QUERY = `*[_type == "review"] | order(order asc, _createdAt asc){
@@ -38,13 +44,10 @@ const num = (v: unknown, def: number): number =>
   typeof v === "number" && !Number.isNaN(v) ? v : def;
 const arr = <T>(v: unknown, def: T[]): T[] =>
   Array.isArray(v) && v.length > 0 ? (v as T[]) : def;
-// For a value that may legitimately be empty (e.g. countdown cleared on purpose):
-const strOrDefault = (v: unknown, def: string): string =>
-  typeof v === "string" ? v : def;
 
 /** Resolve an image field (uploaded image preferred, then URL string, then default). */
-function resolveImage(image: unknown, urlString: unknown, def: string): string {
-  const uploaded = urlForImage(image as never);
+function resolveImage(image: unknown, urlString: unknown, def: string, width?: number): string {
+  const uploaded = urlForImage(image as never, width);
   if (uploaded) return uploaded;
   if (typeof urlString === "string" && urlString.trim() !== "") return urlString;
   return def;
@@ -82,8 +85,32 @@ function resolveSiteData(raw: RawSettings): SiteData {
   if (!raw) return d;
 
   const serviceTimes = arr<Partial<ServiceTime>>(raw.serviceTimes, []);
+  const locations = arr<Partial<Location>>(raw.locations, []);
 
   return {
+    text: resolveText((raw.text ?? {}) as Record<string, unknown>),
+    images: {
+      logo: resolveImage(raw.logoImage, null, d.images.logo),
+      hero: resolveImage(raw.heroImage, null, d.images.hero, 2400),
+      verse: resolveImage(raw.verseImage, raw.verseImageUrl, d.images.verse),
+      give: resolveImage(raw.giveImage, raw.giveImageUrl, d.images.give),
+    },
+    links: {
+      give: str(raw.giveUrl, d.links.give),
+      writeReview: str(raw.writeReviewUrl, d.links.writeReview),
+      playStore: str(raw.playStoreUrl, d.links.playStore),
+    },
+    locations:
+      locations.length > 0
+        ? locations.map((l) => ({
+            name: str(l.name, ""),
+            heading: str(l.heading, str(l.name, "")),
+            address: str(l.address, ""),
+            mapSearch: str(l.mapSearch, str(l.address, "")),
+            mapsLink: str(l.mapsLink, ""),
+            showPhone: l.showPhone === true,
+          }))
+        : d.locations,
     hero: {
       eyebrow: str(raw.heroEyebrow, d.hero.eyebrow),
       subtitle: str(raw.heroSubtitle, d.hero.subtitle),
@@ -104,7 +131,7 @@ function resolveSiteData(raw: RawSettings): SiteData {
     // team can hide the player / go off air / remove an old poster by clearing
     // the fields. Defaults only apply when there is no document (early return).
     live: {
-      countdownTarget: str(raw.countdownTarget, d.live.countdownTarget),
+      countdownTarget: str(raw.countdownTarget, ""),
       streamUrl: typeof raw.liveStreamUrl === "string" ? raw.liveStreamUrl : "",
       thumbnailUrl: resolveImage(raw.liveThumbnail, raw.liveThumbnailUrl, ""),
     },
@@ -138,7 +165,8 @@ function resolveSiteData(raw: RawSettings): SiteData {
 }
 
 function resolveReviews(raw: unknown): ReviewItem[] {
-  if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_REVIEWS;
+  // null = Sanity unavailable. An empty list means every review was removed.
+  if (!Array.isArray(raw)) return DEFAULT_REVIEWS;
   return raw
     .map((r): ReviewItem => {
       const o = r as Record<string, unknown>;

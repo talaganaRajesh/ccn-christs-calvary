@@ -9,7 +9,8 @@ const builder = createImageUrlBuilder({ projectId, dataset });
  * no image. Rendered via a plain <img>, so no next/image remote config needed.
  */
 export function urlForImage(
-  source: SanityImageSource | undefined | null
+  source: SanityImageSource | undefined | null,
+  width = 1280
 ): string | null {
   if (!source) return null;
   // A GROQ-projected image has an `asset` ref; guard against empty objects.
@@ -17,7 +18,7 @@ export function urlForImage(
     return null;
   }
   try {
-    return builder.image(source).width(1280).fit("max").auto("format").url();
+    return builder.image(source).width(width).fit("max").auto("format").url();
   } catch {
     return null;
   }

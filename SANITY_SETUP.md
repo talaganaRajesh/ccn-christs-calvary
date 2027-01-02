@@ -182,8 +182,8 @@ If it does **not** change, the site is on defaults — check these three:
 
 > **Images:** For the live/radio posters you can either upload an image in the
 > Studio *or* paste a hosted image URL — the uploaded image wins if both are set.
-> The logo and hero background are still the files in `/public` (ask if you want
-> those made editable in Studio too).
+> The logo, top background, verse and "Give Now" pictures are editable in the
+> **Pictures** tab. The browser-tab and home-screen icons are still code files.
 
 ---
 

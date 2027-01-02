@@ -202,16 +202,16 @@ function Navbar() {
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-[#0F172A]/95 backdrop-blur-md shadow-lg" : "bg-transparent"}`}>
       <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-        <a href="#hero" className="flex items-center gap-2.5" aria-label="CCN Christ's Calvary — home">
-          <Image src="/png-logo.png" alt="CCN Christ's Calvary Telugu Church logo" width={1280} height={640} priority className="h-9 w-auto" />
-          <span className="text-white font-semibold text-sm hidden sm:block">Christ&apos;s Calvary</span>
+        <a href="#hero" className="flex items-center gap-2.5" aria-label={`${site.hero.title} — home`}>
+          <Image src={site.images.logo} unoptimized={site.images.logo.startsWith("http")} alt={site.text.logoAlt} width={1280} height={640} priority className="h-9 w-auto" />
+          <span className="text-white font-semibold text-sm hidden sm:block">{site.text.navName}</span>
         </a>
         <div className="flex items-center gap-3">
-          <a href="https://rzp.io/rzp/9DLHx42x" target="_blank" rel="noopener noreferrer" className="bg-yellow-500 hover:bg-yellow-400 text-black px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5">
-            <GiveIcon className="w-4 h-4" /> Give
+          <a href={site.links.give} target="_blank" rel="noopener noreferrer" className="bg-yellow-500 hover:bg-yellow-400 text-black px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5">
+            <GiveIcon className="w-4 h-4" /> {site.text.giveButton}
           </a>
           <a href={waLink(site.contact.phone)} target="_blank" rel="noopener noreferrer" className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5">
-            <WhatsAppIcon className="w-4 h-4" /> WhatsApp
+            <WhatsAppIcon className="w-4 h-4" /> {site.text.whatsappButton}
           </a>
         </div>
       </div>
@@ -228,7 +228,7 @@ function HeroSection() {
     >
       <div
         className="absolute inset-0 bg-no-repeat bg-[length:100%_auto] bg-top md:bg-[length:180%_auto] md:bg-[position:88%_42%]"
-        style={{ backgroundImage: "url('/images/hero-2g-poster.webp')" }}
+        style={{ backgroundImage: `url('${site.images.hero}')` }}
       />
       <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-[#0F172A] via-[#0F172A]/90 to-transparent md:from-42% md:via-[#0F172A]/88 md:via-70%" />
       <div className="absolute inset-0 bg-[#0F172A]/25" />
@@ -245,13 +245,13 @@ function HeroSection() {
           </p>
           <div className="flex gap-2.5 sm:gap-3">
             <button onClick={() => scrollToLive("radio")} className="liquid-glass liquid-glass-blue flex-1 sm:flex-none justify-center text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
-              <RadioIcon className="w-4 h-4" /> CCN Radio
+              <RadioIcon className="w-4 h-4" /> {site.text.radioButton}
             </button>
             <button onClick={() => scrollToLive("prayer")} className="liquid-glass liquid-glass-green flex-1 sm:flex-none justify-center text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
-              <PlayIcon className="w-4 h-4" /> Watch Live
+              <PlayIcon className="w-4 h-4" /> {site.text.watchButton}
             </button>
             <a href={site.social.youtube} target="_blank" rel="noopener noreferrer" className="liquid-glass liquid-glass-red flex-1 sm:flex-none justify-center text-white px-3 sm:px-6 py-3 rounded-full text-[13px] sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
-              <YouTubeIcon className="w-4 h-4" /> YouTube
+              <YouTubeIcon className="w-4 h-4" /> {site.text.youtubeButton}
             </a>
           </div>
         </div>
@@ -284,10 +284,10 @@ function QRCodeSection() {
           <QRCodeSVG value={site.contact.website} size={120} bgColor="#ffffff" fgColor="#0F172A" level="H" />
         </div>
         <div>
-          <h3 className="text-lg font-semibold text-white mb-1">Scan to open</h3>
-          <p className="text-gray-400 text-sm">Share this card anywhere — scan the QR code to visit our website instantly.</p>
+          <h3 className="text-lg font-semibold text-white mb-1">{site.text.qrTitle}</h3>
+          <p className="text-gray-400 text-sm">{site.text.qrText}</p>
           <div className="mt-4">
-            <AddToHomeScreen />
+            <AddToHomeScreen label={site.text.installButton} iosSteps={site.text.installStepsIos} otherSteps={site.text.installSteps} />
           </div>
         </div>
       </div>
@@ -487,36 +487,36 @@ function LiveServicesSection() {
   return (
     <div className="space-y-6">
       <div className="text-center mb-6">
-        <h3 className="text-lg font-semibold text-white mb-4">{isLive ? "🔴 We Are Live!" : "Live Service Starts in"}</h3>
+        {countdownTarget && <h3 className="text-lg font-semibold text-white mb-4">{isLive ? site.text.liveNow : site.text.countdownHeading}</h3>}
         {!isLive && countdownTarget && (
           <div className="flex justify-center gap-3 sm:gap-4">
             {[
-              { val: countdown.days, label: "Days", cls: "countdown-box-red", color: "text-red-400" },
-              { val: countdown.hours, label: "Hours", cls: "countdown-box-orange", color: "text-orange-400" },
-              { val: countdown.minutes, label: "Minutes", cls: "countdown-box-blue", color: "text-blue-400" },
-              { val: countdown.seconds, label: "Seconds", cls: "countdown-box-purple", color: "text-purple-400" },
+              { val: countdown.days, label: site.text.days, cls: "countdown-box-red", color: "text-red-400" },
+              { val: countdown.hours, label: site.text.hours, cls: "countdown-box-orange", color: "text-orange-400" },
+              { val: countdown.minutes, label: site.text.minutes, cls: "countdown-box-blue", color: "text-blue-400" },
+              { val: countdown.seconds, label: site.text.seconds, cls: "countdown-box-purple", color: "text-purple-400" },
             ].map((b) => (
-              <div key={b.label} className={`${b.cls} rounded-xl px-4 py-3 sm:px-6 sm:py-4 bg-[#0F172A] min-w-[70px]`}>
+              <div key={b.cls} className={`${b.cls} rounded-xl px-4 py-3 sm:px-6 sm:py-4 bg-[#0F172A] min-w-[70px]`}>
                 <div className="text-2xl sm:text-4xl font-bold text-white">{pad(b.val)}</div>
                 <div className={`text-[10px] sm:text-xs uppercase tracking-wider ${b.color} mt-1`}>{b.label}</div>
               </div>
             ))}
           </div>
         )}
-        {!countdownTarget && <p className="text-gray-500 text-sm">No upcoming live service scheduled</p>}
+        {!countdownTarget && <p className="text-gray-500 text-sm">{site.text.noService}</p>}
       </div>
       {(streamUrl || thumbnailUrl) && (
         <div>
           <div className="flex items-center gap-2 mb-3">
             <span className="w-2.5 h-2.5 bg-red-500 rounded-full pulse-red" />
-            <span className="text-sm font-semibold uppercase tracking-wider text-white">Live Screen</span>
+            <span className="text-sm font-semibold uppercase tracking-wider text-white">{site.text.liveScreen}</span>
           </div>
-          <LivePlayer streamUrl={streamUrl} thumbnailUrl={thumbnailUrl} label="Live service" forcePlay={autoPlay} />
+          <LivePlayer streamUrl={streamUrl} thumbnailUrl={thumbnailUrl} label={site.text.liveAlt} forcePlay={autoPlay} />
         </div>
       )}
       <div className="text-center">
         <a href={site.social.youtube} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300 transition-colors">
-          <YouTubeIcon className="w-5 h-5" /> Watch on YouTube
+          <YouTubeIcon className="w-5 h-5" /> {site.text.watchYoutube}
         </a>
       </div>
     </div>
@@ -537,15 +537,15 @@ function RadioSection() {
   }, []);
 
   if (!streamUrl && !thumbnailUrl) {
-    return <p className="text-gray-500 text-sm text-center py-2">CCN Radio is currently off air.</p>;
+    return <p className="text-gray-500 text-sm text-center py-2">{site.text.radioOffAir}</p>;
   }
 
   return (
     <div className="space-y-4">
       <p className="text-gray-400 text-sm">
-        Tune in to CCN Radio — Sunday live worship and the Word, streaming online.
+        {site.text.radioIntro}
       </p>
-      <LivePlayer streamUrl={streamUrl} thumbnailUrl={thumbnailUrl} label="CCN Radio" forcePlay={autoPlay} />
+      <LivePlayer streamUrl={streamUrl} thumbnailUrl={thumbnailUrl} label={site.text.radioAlt} forcePlay={autoPlay} />
     </div>
   );
 }
@@ -574,13 +574,12 @@ function ServiceTimesSection() {
 function ReviewsSection() {
   const { site, reviews } = useHome();
   const { rating, count, googleUrl } = site.reviewsSummary;
-  const writeReviewUrl = "https://search.google.com/local/writereview?placeid=ChIJdTBDhNkRrjsRrbGrYUzCcyM";
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 mb-4">
         <div className="flex gap-0.5">{[...Array(5)].map((_, i) => <StarIcon key={i} className="w-5 h-5 text-yellow-400" filled />)}</div>
         <span className="text-white font-semibold">{rating}</span>
-        <span className="text-gray-400 text-sm">({count} reviews on Google)</span>
+        <span className="text-gray-400 text-sm">({count} {site.text.reviewsCountLabel})</span>
       </div>
       <div className="grid gap-4">
         {reviews.map((r, i) => (
@@ -597,9 +596,9 @@ function ReviewsSection() {
         ))}
       </div>
       <div className="flex flex-col items-center gap-2 pt-2">
-        <a href={googleUrl} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300 text-sm font-medium transition-colors">See all reviews on Google →</a>
-        <a href={writeReviewUrl} target="_blank" rel="noopener noreferrer" className="liquid-glass liquid-glass-blue inline-flex items-center gap-2 text-white px-6 py-2.5 rounded-full text-sm font-semibold">
-          <StarIcon className="w-4 h-4 text-yellow-400" filled /> Write a Review
+        <a href={googleUrl} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300 text-sm font-medium transition-colors">{site.text.seeAllReviews}</a>
+        <a href={site.links.writeReview} target="_blank" rel="noopener noreferrer" className="liquid-glass liquid-glass-blue inline-flex items-center gap-2 text-white px-6 py-2.5 rounded-full text-sm font-semibold">
+          <StarIcon className="w-4 h-4 text-yellow-400" filled /> {site.text.writeReview}
         </a>
       </div>
     </div>
@@ -607,42 +606,46 @@ function ReviewsSection() {
 }
 
 function DailyBibleVerseSection() {
+  const { site } = useHome();
   return (
     <div className="space-y-4">
-      <p className="text-gray-400 text-sm">Today&apos;s daily Bible verse from CCN Christ&apos;s Calvary.</p>
+      <p className="text-gray-400 text-sm">{site.text.verseText}</p>
       <div className="rounded-xl overflow-hidden border border-[#2a3a4e]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="https://ccntelugu.christcalvary.com/daily%20verse/jan%202027/ccn%20daily%20bible%20verse.webp" alt="CCN Daily Bible Verse" className="w-full h-auto" />
+        <img src={site.images.verse} alt={site.text.verseAlt} className="w-full h-auto" />
       </div>
     </div>
   );
 }
 
 function GiveNowSection() {
+  const { site } = useHome();
   return (
     <div className="space-y-4">
       <p className="text-gray-400 text-sm">
-        At CCN Christ&apos;s Calvary (TGS CCN Ministries), we believe that giving is not a burden but a blessing. Your offerings and tithes help us continue spreading God&apos;s love.
+        {site.text.giveText}
       </p>
       <div className="rounded-xl overflow-hidden border border-[#2a3a4e]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="https://ccntelugu.christcalvary.com/daily%20verse/jan%202027/Give%20now%202027.webp" alt="Give Now - CCN Ministries" className="w-full h-auto" />
+        <img src={site.images.give} alt={site.text.giveAlt} className="w-full h-auto" />
       </div>
       <div className="text-center">
-        <a href="https://rzp.io/rzp/9DLHx42x" target="_blank" rel="noopener noreferrer" className="liquid-glass liquid-glass-green inline-flex items-center gap-2 text-white px-8 py-3 rounded-full text-sm font-semibold">
-          <GiveIcon className="w-5 h-5" /> Give Now
+        <a href={site.links.give} target="_blank" rel="noopener noreferrer" className="liquid-glass liquid-glass-green inline-flex items-center gap-2 text-white px-8 py-3 rounded-full text-sm font-semibold">
+          <GiveIcon className="w-5 h-5" /> {site.text.giveNowButton}
         </a>
       </div>
     </div>
   );
 }
 
+/** Keyless Google Maps embed for a search phrase. */
+const mapEmbedUrl = (search: string) =>
+  `https://www.google.com/maps?q=${encodeURIComponent(search).replace(/'/g, "%27")}&output=embed`;
+
 function LocationSection() {
   const { site } = useHome();
-  const [activeLocation, setActiveLocation] = useState<"horamavu" | "krpuram">("horamavu");
-
-  const horanavuMapsUrl = "https://maps.google.com/?cid=2554599046961148333";
-  const krPuramMapsUrl = "https://www.google.com/maps/search/CCN+Christ's+Calvary+KR+Puram+Bangalore";
+  const [activeIndex, setActiveIndex] = useState(0);
+  const location = site.locations[activeIndex] ?? site.locations[0];
 
   const shareLocation = async (name: string, url: string) => {
     const text = `${name} — ${url}`;
@@ -650,49 +653,32 @@ function LocationSection() {
       try { await navigator.share({ title: name, url }); } catch {}
     } else {
       await navigator.clipboard.writeText(text);
-      alert("Location link copied!");
+      alert(site.text.linkCopied);
     }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-3 justify-center">
-        <button onClick={() => setActiveLocation("horamavu")} className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all flex items-center gap-2 ${activeLocation === "horamavu" ? "bg-blue-600 text-white shadow-lg" : "bg-[#0F172A] text-gray-300 border border-[#334155] hover:border-blue-500"}`}>
-          <LocationIcon className="w-4 h-4" /> Horamavu
-        </button>
-        <button onClick={() => setActiveLocation("krpuram")} className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all flex items-center gap-2 ${activeLocation === "krpuram" ? "bg-blue-600 text-white shadow-lg" : "bg-[#0F172A] text-gray-300 border border-[#334155] hover:border-blue-500"}`}>
-          <LocationIcon className="w-4 h-4" /> KR Puram
-        </button>
+      <div className="flex flex-wrap gap-3 justify-center">
+        {site.locations.map((l, i) => (
+          <button key={i} onClick={() => setActiveIndex(i)} className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all flex items-center gap-2 ${location === l ? "bg-blue-600 text-white shadow-lg" : "bg-[#0F172A] text-gray-300 border border-[#334155] hover:border-blue-500"}`}>
+            <LocationIcon className="w-4 h-4" /> {l.name}
+          </button>
+        ))}
       </div>
 
-      {activeLocation === "horamavu" && (
-        <div>
-          <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2"><LocationIcon className="w-5 h-5 text-red-400" /> Horamavu Campus</h3>
-          <p className="text-gray-400 text-sm mb-4">CCN Christ&apos;s Calvary Telugu Church Campus, near Riyan International School Academy, Horamavu Agara, Horamavu, Bengaluru, Karnataka 560113, India</p>
-          <div className="rounded-xl overflow-hidden border border-[#2a3a4e] aspect-video">
-            <iframe src="https://www.google.com/maps?q=CCN%20Christ%27s%20Calvary%20Telugu%20Church%20Campus%2C%20Horamavu%20Agara%2C%20Horamavu%2C%20Bengaluru%2C%20Karnataka%20560113&output=embed" width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="CCN Christ's Calvary Horamavu Campus Map" />
-          </div>
-          <div className="flex flex-wrap gap-3 mt-3">
-            <a href={horanavuMapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><LocationIcon className="w-4 h-4" /> Open in Maps</a>
-            <a href={`tel:${site.contact.phone}`} className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><PhoneIcon className="w-4 h-4" /> {formatPhone(site.contact.phone)}</a>
-            <button onClick={() => shareLocation("CCN Christ's Calvary — Horamavu Campus", horanavuMapsUrl)} className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><ShareIcon className="w-4 h-4" /> Share</button>
-          </div>
+      <div key={activeIndex}>
+        <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2"><LocationIcon className="w-5 h-5 text-red-400" /> {location.heading}</h3>
+        <p className="text-gray-400 text-sm mb-4">{location.address}</p>
+        <div className="rounded-xl overflow-hidden border border-[#2a3a4e] aspect-video">
+          <iframe src={mapEmbedUrl(location.mapSearch)} width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title={`${site.hero.title} ${location.heading} Map`} />
         </div>
-      )}
-
-      {activeLocation === "krpuram" && (
-        <div>
-          <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2"><LocationIcon className="w-5 h-5 text-red-400" /> KR Puram Location</h3>
-          <p className="text-gray-400 text-sm mb-4">CCN Christ&apos;s Calvary Telugu Church, Krishnarajapuram (KR Puram), Bengaluru, Karnataka, India</p>
-          <div className="rounded-xl overflow-hidden border border-[#2a3a4e] aspect-video">
-            <iframe src="https://www.google.com/maps?q=CCN%20Christ%27s%20Calvary%20Telugu%20Church%2C%20KR%20Puram%2C%20Bengaluru%2C%20Karnataka&output=embed" width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="CCN Christ's Calvary KR Puram Map" />
-          </div>
-          <div className="flex flex-wrap gap-3 mt-3">
-            <a href={krPuramMapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><LocationIcon className="w-4 h-4" /> Open in Maps</a>
-            <button onClick={() => shareLocation("CCN Christ's Calvary — KR Puram", krPuramMapsUrl)} className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><ShareIcon className="w-4 h-4" /> Share</button>
-          </div>
+        <div className="flex flex-wrap gap-3 mt-3">
+          <a href={location.mapsLink} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><LocationIcon className="w-4 h-4" /> {site.text.openMaps}</a>
+          {location.showPhone && <a href={`tel:${site.contact.phone}`} className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><PhoneIcon className="w-4 h-4" /> {formatPhone(site.contact.phone)}</a>}
+          <button onClick={() => shareLocation(`${site.hero.title} — ${location.heading}`, location.mapsLink)} className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"><ShareIcon className="w-4 h-4" /> {site.text.share}</button>
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -702,10 +688,10 @@ function ConnectSection() {
   return (
     <section id="contact" className="max-w-5xl mx-auto px-4 py-10">
       <div className="bg-[#1E293B] rounded-2xl p-6 sm:p-8 border border-[#2a3a4e] max-w-xl mx-auto text-center">
-        <h2 className="text-xl font-bold text-white mb-2">Connect with Us</h2>
-        <p className="text-gray-400 text-sm mb-6">Reach out to us directly on WhatsApp — we&apos;d love to hear from you.</p>
+        <h2 className="text-xl font-bold text-white mb-2">{site.text.connectTitle}</h2>
+        <p className="text-gray-400 text-sm mb-6">{site.text.connectText}</p>
         <a href={waLink(site.contact.phone)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-500 text-white px-8 py-3 rounded-full text-sm font-semibold transition-colors shadow-lg shadow-green-900/40">
-          <WhatsAppIcon className="w-5 h-5" /> Connect Us
+          <WhatsAppIcon className="w-5 h-5" /> {site.text.connectButton}
         </a>
       </div>
     </section>
@@ -721,7 +707,7 @@ function AboutSection() {
         <p key={i} className="text-gray-300 text-sm leading-relaxed mb-4">{p}</p>
       ))}
       <div className="mt-6">
-        <h3 className="text-sm font-semibold text-white mb-2 uppercase tracking-wider">What We Offer</h3>
+        <h3 className="text-sm font-semibold text-white mb-2 uppercase tracking-wider">{site.text.offerHeading}</h3>
         <div className="flex flex-wrap gap-2">
           {offerings.map((tag) => (
             <span key={tag} className="bg-[#0F172A] text-gray-300 text-xs px-3 py-1.5 rounded-full border border-[#334155]">{tag}</span>
@@ -729,12 +715,12 @@ function AboutSection() {
         </div>
       </div>
       <div className="mt-6">
-        <h3 className="text-sm font-semibold text-white mb-2 uppercase tracking-wider">Areas We Serve</h3>
+        <h3 className="text-sm font-semibold text-white mb-2 uppercase tracking-wider">{site.text.areasHeading}</h3>
         <p className="text-gray-400 text-xs leading-relaxed">{areasServed.join(" · ")}</p>
       </div>
       {accessibility.length > 0 && (
         <div className="mt-6">
-          <h3 className="text-sm font-semibold text-white mb-2 uppercase tracking-wider">Accessibility</h3>
+          <h3 className="text-sm font-semibold text-white mb-2 uppercase tracking-wider">{site.text.accessHeading}</h3>
           <div className="flex flex-wrap gap-3 text-gray-400 text-xs">
             {accessibility.map((a) => (
               <span key={a}>♿ {a}</span>
@@ -753,7 +739,7 @@ function Footer() {
     <footer className="bg-[#0a1120] border-t border-[#1a2a3e] mt-10">
       <div className="max-w-5xl mx-auto px-4 py-8 text-center">
         <div className="flex justify-center mb-4">
-          <Image src="/png-logo.png" alt="CCN Christ's Calvary Telugu Church logo" width={1280} height={640} className="h-12 w-auto" />
+          <Image src={site.images.logo} unoptimized={site.images.logo.startsWith("http")} alt={site.text.logoAlt} width={1280} height={640} className="h-12 w-auto" />
         </div>
         <h3 className="text-white font-semibold text-lg">{site.hero.title}</h3>
         <p className="text-gray-500 text-sm mt-1">{site.hero.subtitle}</p>
@@ -768,11 +754,11 @@ function Footer() {
           ))}
         </div>
         <div className="mt-5">
-          <a href="https://play.google.com/store/apps/details?id=com.christscalvary_mobile_app&pcampaignid=web_share" target="_blank" rel="noopener noreferrer" className="liquid-glass liquid-glass-green inline-flex items-center gap-2 text-white px-6 py-2.5 rounded-full text-sm font-semibold">
-            <GooglePlayIcon className="w-5 h-5" /> Get it on Google Play
+          <a href={site.links.playStore} target="_blank" rel="noopener noreferrer" className="liquid-glass liquid-glass-green inline-flex items-center gap-2 text-white px-6 py-2.5 rounded-full text-sm font-semibold">
+            <GooglePlayIcon className="w-5 h-5" /> {site.text.playStoreButton}
           </a>
         </div>
-        <p className="text-gray-600 text-xs mt-6">© 2026 {site.hero.title}. All rights reserved.</p>
+        <p className="text-gray-600 text-xs mt-6">{site.text.copyright}</p>
       </div>
     </footer>
   );
@@ -780,6 +766,7 @@ function Footer() {
 
 /* ───────────────── CLIENT ROOT ───────────────── */
 export default function HomeClient({ site, reviews }: HomeData) {
+  const t = site.text;
   return (
     <HomeContext.Provider value={{ site, reviews }}>
       <Navbar />
@@ -790,28 +777,28 @@ export default function HomeClient({ site, reviews }: HomeData) {
         <SocialLinks />
         <div className="section-divider" />
         <div className="py-6">
-          <AccordionSection title="Live Services" defaultOpen id="accordion-live-services">
+          <AccordionSection title={t.liveTitle} defaultOpen id="accordion-live-services">
             <LiveServicesSection />
           </AccordionSection>
-          <AccordionSection title="CCN Radio" id="accordion-ccn-radio">
+          <AccordionSection title={t.radioTitle} id="accordion-ccn-radio">
             <RadioSection />
           </AccordionSection>
-          <AccordionSection title="CCN Today's Bible Verse" defaultOpen>
+          <AccordionSection title={t.verseTitle} defaultOpen>
             <DailyBibleVerseSection />
           </AccordionSection>
-          <AccordionSection title="Service Time" defaultOpen>
+          <AccordionSection title={t.timesTitle} defaultOpen>
             <ServiceTimesSection />
           </AccordionSection>
-          <AccordionSection title="About Us">
+          <AccordionSection title={t.aboutTitle}>
             <AboutSection />
           </AccordionSection>
-          <AccordionSection title="Google Reviews" defaultOpen>
+          <AccordionSection title={t.reviewsTitle} defaultOpen>
             <ReviewsSection />
           </AccordionSection>
-          <AccordionSection title="Give Now">
+          <AccordionSection title={t.giveTitle}>
             <GiveNowSection />
           </AccordionSection>
-          <AccordionSection title="Location">
+          <AccordionSection title={t.locationTitle}>
             <LocationSection />
           </AccordionSection>
         </div>
