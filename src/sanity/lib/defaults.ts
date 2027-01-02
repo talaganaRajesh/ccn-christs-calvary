@@ -61,6 +61,19 @@ export interface SiteData {
     count: number;
     googleUrl: string;
   };
+  seo: {
+    title: string;
+    description: string;
+    keywords: string[];
+    ogTitle: string;
+    ogDescription: string;
+    twitterTitle: string;
+    twitterDescription: string;
+    /** Used in the structured data (JSON-LD) on the homepage. */
+    schemaDescription: string;
+    image: { url: string; alt: string };
+    googleVerification: string;
+  };
 }
 
 export const DEFAULT_SITE: SiteData = {
@@ -138,6 +151,46 @@ export const DEFAULT_SITE: SiteData = {
     count: 29,
     googleUrl:
       "https://search.google.com/local/reviews?placeid=ChIJdTBDhNkRrjsRrbGrYUzCcyM",
+  },
+  seo: {
+    title: "CCN Christ's Calvary Telugu Church | A Telugu Church in Bangalore",
+    description:
+      "CCN Christ's Calvary is a Telugu-speaking church in Bangalore offering worship services, biblical teaching, and church fellowship. Locations at Horamavu & KR Puram. Sunday Service at 10:00 AM. Join us for prayer, worship, and community.",
+    keywords: [
+      "CCN Christ's Calvary",
+      "Telugu Church Bangalore",
+      "Telugu Church in Bangalore",
+      "CCN Christ's Calvary Telugu Church",
+      "Pastor Vijay Bernard",
+      "Church in Horamavu",
+      "Church in KR Puram",
+      "Telugu Christian Church Bangalore",
+      "Sunday Service Bangalore",
+      "Calvary Telugu Church",
+      "Christian Church Horamavu",
+      "Christian Church KR Puram",
+      "Telugu worship Bangalore",
+      "Biblical teaching Bangalore",
+      "Church fellowship Bangalore",
+      "Friday fasting prayer Bangalore",
+      "Telugu prayer meeting Bangalore",
+      "CCN Church Bangalore",
+      "Christ Calvary Church",
+      "Telugu Church near me",
+    ],
+    ogTitle: "CCN Christ's Calvary | A Telugu Church in Bangalore",
+    ogDescription:
+      "Experience God's love through worship, biblical teaching, and fellowship at CCN Christ's Calvary Telugu Church in Bangalore. Horamavu & KR Puram campuses.",
+    twitterTitle: "CCN Christ's Calvary | Telugu Church in Bangalore",
+    twitterDescription:
+      "Join CCN Christ's Calvary Telugu Church in Bangalore for worship, biblical teaching, and fellowship. Sunday Service at 10 AM.",
+    schemaDescription:
+      "CCN Christ's Calvary is a Telugu-speaking Christian church in Bangalore offering worship services, biblical teaching, and church fellowship since 2012.",
+    image: {
+      url: "/images/hero-poster.png",
+      alt: "CCN Christ's Calvary Telugu Church - Horamavu Campus, Bangalore",
+    },
+    googleVerification: "",
   },
 };
 

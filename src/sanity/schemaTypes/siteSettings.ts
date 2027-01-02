@@ -17,6 +17,7 @@ export const siteSettings = defineType({
     { name: "services", title: "Service Times" },
     { name: "about", title: "About" },
     { name: "reviews", title: "Reviews summary" },
+    { name: "seo", title: "SEO (Google & sharing)" },
   ],
 
   fields: [
@@ -164,6 +165,71 @@ export const siteSettings = defineType({
     defineField({ name: "reviewsRating", title: "Average rating (e.g. 5.0)", type: "string", group: "reviews" }),
     defineField({ name: "reviewsCount", title: "Number of Google reviews", type: "number", group: "reviews" }),
     defineField({ name: "reviewsGoogleUrl", title: "Google reviews URL", type: "url", group: "reviews" }),
+
+    // ---------------- SEO ----------------
+    // Every field is optional: empty ones fall back to the built-in values
+    // in DEFAULT_SITE.seo.
+    defineField({
+      name: "seoTitle",
+      title: "Page title",
+      description:
+        "The blue headline in Google results and the browser tab name. Aim for under 60 characters, e.g. \"CCN Christ's Calvary | Telugu Church in Bangalore\". Leave empty to keep the current title.",
+      type: "string",
+      group: "seo",
+      validation: (r) => r.max(60).warning("Google usually cuts off titles longer than 60 characters."),
+    }),
+    defineField({
+      name: "seoDescription",
+      title: "Description",
+      description:
+        "The short text under the headline in Google results. Say who you are, where you are and when you meet, in about 160 characters. Leave empty to keep the current description.",
+      type: "text",
+      rows: 3,
+      group: "seo",
+      validation: (r) => r.max(160).warning("Google usually cuts off descriptions longer than 160 characters."),
+    }),
+    defineField({
+      name: "seoKeywords",
+      title: "Keywords / tags",
+      description:
+        "Type a phrase and press Enter. Note: your list REPLACES the built-in keywords, so include every phrase you want. Leave empty to keep the built-in list. (Google ignores keywords; the title and description matter far more.)",
+      type: "array",
+      of: [{ type: "string" }],
+      options: { layout: "tags" },
+      group: "seo",
+    }),
+    defineField({
+      name: "shareTitle",
+      title: "Sharing title (WhatsApp, Facebook, X)",
+      description: "Headline shown when someone shares the website link. Leave empty to use the page title.",
+      type: "string",
+      group: "seo",
+    }),
+    defineField({
+      name: "shareDescription",
+      title: "Sharing description",
+      description: "Text shown when someone shares the website link. Leave empty to use the description above.",
+      type: "text",
+      rows: 3,
+      group: "seo",
+    }),
+    defineField({
+      name: "shareImage",
+      title: "Sharing image",
+      description:
+        "Picture shown when someone shares the website link. Best size: 1200 × 630 pixels (wide).",
+      type: "image",
+      options: { hotspot: true },
+      group: "seo",
+    }),
+    defineField({
+      name: "googleVerification",
+      title: "Google Search Console verification code",
+      description:
+        "Only needed to connect Google Search Console. Paste the code from Google's \"HTML tag\" method (the whole tag or just the content value).",
+      type: "string",
+      group: "seo",
+    }),
   ],
 
   preview: {

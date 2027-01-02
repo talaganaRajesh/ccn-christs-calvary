@@ -9,13 +9,12 @@ function StructuredData({ site }: { site: SiteData }) {
     "@type": "Church",
     name: "CCN Christ's Calvary Telugu Church",
     alternateName: "CCN Christ's Calvary",
-    description:
-      "CCN Christ's Calvary is a Telugu-speaking Christian church in Bangalore offering worship services, biblical teaching, and church fellowship since 2012.",
+    description: site.seo.schemaDescription,
     url: site.contact.website,
     telephone: site.contact.phone,
     email: site.contact.email,
     foundingDate: "2012",
-    image: `${site.contact.website.replace(/\/$/, "")}/images/hero-poster.png`,
+    image: new URL(site.seo.image.url, site.contact.website).href,
     address: [
       { "@type": "PostalAddress", streetAddress: "CCN Christ's Calvary Telugu Church Campus, near Riyan International School Academy, Horamavu Agara", addressLocality: "Horamavu, Bengaluru", addressRegion: "Karnataka", postalCode: "560113", addressCountry: "IN" },
       { "@type": "PostalAddress", streetAddress: "CCN Christ's Calvary Telugu Church", addressLocality: "KR Puram, Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" },
@@ -30,7 +29,7 @@ function StructuredData({ site }: { site: SiteData }) {
     priceRange: "Free",
     hasMap: "https://maps.google.com/?cid=2554599046961148333",
   };
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />;
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />;
 }
 
 /* ───────────────── MAIN PAGE ───────────────── */

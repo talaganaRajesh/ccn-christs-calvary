@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { client } from "@/sanity/lib/client";
-import { urlForImage } from "@/sanity/lib/image";
+import { urlForImage, urlForShareImage } from "@/sanity/lib/image";
 import {
   DEFAULT_SITE,
   DEFAULT_REVIEWS,
@@ -21,7 +21,10 @@ const SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   serviceTimes[]{ title, time, frequency, kind },
   officeHours,
   aboutParagraphs, offerings, areasServed, accessibility,
-  reviewsRating, reviewsCount, reviewsGoogleUrl
+  reviewsRating, reviewsCount, reviewsGoogleUrl,
+  seoTitle, seoDescription, seoKeywords,
+  shareTitle, shareDescription, shareImage,
+  googleVerification
 }`;
 
 const REVIEWS_QUERY = `*[_type == "review"] | order(order asc, _createdAt asc){
@@ -45,6 +48,29 @@ function resolveImage(image: unknown, urlString: unknown, def: string): string {
   if (uploaded) return uploaded;
   if (typeof urlString === "string" && urlString.trim() !== "") return urlString;
   return def;
+}
+
+function resolveSeo(raw: Record<string, unknown>): SiteData["seo"] {
+  const d = DEFAULT_SITE.seo;
+  const title = str(raw.seoTitle, "");
+  const description = str(raw.seoDescription, "");
+  const shareTitle = str(raw.shareTitle, title);
+  const shareDescription = str(raw.shareDescription, description);
+  const shareImage = urlForShareImage(raw.shareImage as never);
+  // Editors may paste Google's whole <meta> tag; keep only its content value.
+  const code = str(raw.googleVerification, "");
+  return {
+    title: title || d.title,
+    description: description || d.description,
+    keywords: arr<string>(raw.seoKeywords, d.keywords),
+    ogTitle: shareTitle || d.ogTitle,
+    ogDescription: shareDescription || d.ogDescription,
+    twitterTitle: shareTitle || d.twitterTitle,
+    twitterDescription: shareDescription || d.twitterDescription,
+    schemaDescription: description || d.schemaDescription,
+    image: shareImage ? { url: shareImage, alt: shareTitle || d.image.alt } : d.image,
+    googleVerification: (code.match(/content=["']([^"']+)["']/)?.[1] ?? code).trim(),
+  };
 }
 
 /* ---------------- resolvers (merge Sanity over defaults) ---------------- */
@@ -107,6 +133,7 @@ function resolveSiteData(raw: RawSettings): SiteData {
       count: num(raw.reviewsCount, d.reviewsSummary.count),
       googleUrl: str(raw.reviewsGoogleUrl, d.reviewsSummary.googleUrl),
     },
+    seo: resolveSeo(raw),
   };
 }
 

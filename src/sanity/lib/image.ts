@@ -22,3 +22,11 @@ export function urlForImage(
     return null;
   }
 }
+
+/** 1200×630 crop used for link previews (WhatsApp, Facebook, X). */
+export function urlForShareImage(
+  source: SanityImageSource | undefined | null
+): string | null {
+  if (!source || !urlForImage(source)) return null;
+  return builder.image(source).width(1200).height(630).fit("crop").format("jpg").url();
+}
