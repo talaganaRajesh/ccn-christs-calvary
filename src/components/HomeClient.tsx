@@ -184,7 +184,7 @@ function HeroSection() {
     >
       <div
         className="absolute inset-0 bg-no-repeat bg-[length:100%_auto] bg-top md:bg-[length:180%_auto] md:bg-[position:88%_42%]"
-        style={{ backgroundImage: "url('/images/hero-poster.png')" }}
+        style={{ backgroundImage: "url('/images/hero-2g-poster.webp')" }}
       />
       <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-[#0F172A] via-[#0F172A]/90 to-transparent md:from-42% md:via-[#0F172A]/88 md:via-70%" />
       <div className="absolute inset-0 bg-[#0F172A]/25" />
